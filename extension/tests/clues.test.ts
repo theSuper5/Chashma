@@ -43,3 +43,36 @@ describe("labelFromHref", () => {
     expect(labelFromHref("https://other.site/", page)).toBe("");
   });
 });
+
+import { isSkipTarget, isSymbolicText, textSizeLabel } from "../src/repair/clues";
+
+describe("isSymbolicText", () => {
+  it("treats short or symbol-only text as not a usable name", () => {
+    expect(isSymbolicText("A-")).toBe(true);
+    expect(isSymbolicText("A +")).toBe(true);
+    expect(isSymbolicText("»")).toBe(true);
+    expect(isSymbolicText("")).toBe(true);
+  });
+  it("accepts real words", () => {
+    expect(isSymbolicText("June/July-2025 Examination")).toBe(false);
+    expect(isSymbolicText("ಹೆಸರು")).toBe(false);
+  });
+});
+
+describe("textSizeLabel", () => {
+  it("names the GIGW text size controls", () => {
+    expect(textSizeLabel("A-")).toBe("Decrease text size");
+    expect(textSizeLabel("A −")).toBe("Decrease text size");
+    expect(textSizeLabel("A+")).toBe("Increase text size");
+    expect(textSizeLabel("A")).toBe("Normal text size");
+    expect(textSizeLabel("Apply")).toBe("");
+  });
+});
+
+describe("isSkipTarget", () => {
+  it("recognises main-content targets", () => {
+    expect(isSkipTarget("#main-content")).toBe(true);
+    expect(isSkipTarget("#content")).toBe(true);
+    expect(isSkipTarget("#footer")).toBe(false);
+  });
+});

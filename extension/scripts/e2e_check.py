@@ -4,6 +4,7 @@ test-pages/results-form.html and prints every issue Chashma found.
 Run from the extension folder after `npm run build`:
     pip install playwright && python -m playwright install chromium
     python scripts/e2e_check.py
+    PAGE=gov-portal.html python scripts/e2e_check.py      (another test page)
 Branded Google Chrome no longer accepts --load-extension; use Playwright's Chromium
 (default) or set CHROME_PATH to a Chrome for Testing binary.
 """
@@ -14,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 EXT = os.path.join(HERE, "..", "dist")
 PAGES = os.path.join(HERE, "..", "..", "test-pages")
 PORT = int(os.environ.get("PORT", "8799"))
+PAGE = os.environ.get("PAGE", "results-form.html")  # any file in test-pages/
 CHROME = os.environ.get("CHROME_PATH")  # optional: path to Chrome for Testing / Chromium
 def serve():
     h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=PAGES)
@@ -29,7 +31,7 @@ async def main():
         page = await ctx.new_page()
         logs = []
         page.on("console", lambda m: logs.append(m.text))
-        await page.goto(f"http://127.0.0.1:{PORT}/results-form.html")
+        await page.goto(f"http://127.0.0.1:{PORT}/{PAGE}")
         await page.wait_for_timeout(4000)
         print("\n".join(l for l in logs if "Chashma" in l) or "NO CHASHMA LOG")
 
@@ -49,7 +51,7 @@ async def main():
         print(await page.locator("body").aria_snapshot())
 
         print("\nPressing Tab through the page:")
-        for _ in range(10):
+        for _ in range(14):
             await page.keyboard.press("Tab")
             info = await page.evaluate("""() => { const e = document.activeElement; if (!e || e === document.body) return 'body';
               const lb = e.getAttribute('aria-labelledby'); const name = e.getAttribute('aria-label') || (lb && document.getElementById(lb)?.textContent) || e.textContent.trim().slice(0,40) || e.value || '';
@@ -57,9 +59,10 @@ async def main():
             print("  ", info)
 
         # Enter on a repaired exam "button" should do what a mouse click does.
-        await page.locator("[data-chashma-fix=fake-button]").nth(1).focus()
-        await page.keyboard.press("Enter")
-        print("\nAfter Enter on 2nd exam button, heading reads:", await page.locator("#exam-name").text_content())
+        if await page.locator("#exam-name").count():
+            await page.locator("[data-chashma-fix=fake-button]").nth(1).focus()
+            await page.keyboard.press("Enter")
+            print("\nAfter Enter on 2nd exam button, heading reads:", await page.locator("#exam-name").text_content())
 
         ext_id = sw.url.split("/")[2]
         tid = key.split(":")[1]

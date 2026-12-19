@@ -74,3 +74,31 @@ export function labelFromHref(href: string, pageUrl: string): string {
   }
   return "";
 }
+
+/**
+ * True when visible text is too short or symbolic to work as a name,
+ * e.g. "A-", "A+", "A", "»", "X". NVDA would read these literally.
+ */
+export function isSymbolicText(text: string): boolean {
+  const t = text.replace(/\s+/g, "");
+  if (t.length === 0) return true;
+  if (t.length <= 2) return true;
+  return !/[\p{L}\p{M}]{3,}/u.test(t); // no run of 3+ letters (incl. Indic vowel signs) = not a real word
+}
+
+/**
+ * Text-size controls required on Indian government sites (GIGW): "A-", "A", "A+".
+ * Used only when the control has no title to name it.
+ */
+export function textSizeLabel(text: string): string {
+  const t = text.replace(/\s+/g, "");
+  if (/^A[-\u2212\u2013]$/.test(t)) return "Decrease text size";
+  if (/^A\+$/.test(t)) return "Increase text size";
+  if (/^A$/.test(t)) return "Normal text size";
+  return "";
+}
+
+/** In-page link targets that mean "the main content starts here". */
+export function isSkipTarget(href: string): boolean {
+  return /^#(main|main-?content|content|maincontent|primary|skip-?target|skip-?content)$/i.test(href.trim());
+}

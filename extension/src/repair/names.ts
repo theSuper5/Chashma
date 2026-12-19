@@ -10,7 +10,7 @@
 //
 // Repair rule 4: images inside a link we just named are decorative -> alt="".
 import type { FixApplier } from "./applier";
-import { iconWordLabel, labelFromHref } from "./clues";
+import { iconWordLabel, isSkipTarget, labelFromHref } from "./clues";
 import { hasAccessibleName, isVisible } from "../shared/a11y";
 
 const ICON_CONTROLS = "a[href], button, [role=button], [role=link]";
@@ -72,5 +72,16 @@ export function repairIconNames(doc: Document, applier: FixApplier): void {
 
     // The link's name now says everything; its images are decoration.
     if (named) hideDecorativeImages(el, applier);
+  });
+}
+
+/**
+ * Empty "skip to main content" links. They are often hidden until focused,
+ * so unlike other rules this one does not require the link to be visible.
+ */
+export function repairSkipLinks(doc: Document, applier: FixApplier): void {
+  doc.querySelectorAll("a[href^='#']").forEach((el) => {
+    if (hasAccessibleName(el) || !isSkipTarget(el.getAttribute("href") ?? "")) return;
+    applier.apply(el, { "aria-label": "Skip to main content" }, { type: "link-name", value: "Skip to main content", method: "skip-link" });
   });
 }
