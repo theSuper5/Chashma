@@ -1,21 +1,37 @@
 {
   "manifest_version": 3,
   "name": "Chashma",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Spectacles for your screen reader: finds and repairs accessibility problems on web pages.",
-  "permissions": ["storage"],
+  "permissions": [
+    "storage"
+  ],
   "background": {
     "service_worker": "background.js"
   },
   "content_scripts": [
     {
-      "matches": ["http://*/*", "https://*/*", "file:///*"],
-      "js": ["content.js"],
+      "matches": [
+        "http://*/*",
+        "https://*/*",
+        "file:///*"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
   "action": {
     "default_title": "Chashma",
     "default_popup": "popup.html"
+  },
+  "commands": {
+    "toggle-fixes": {
+      "suggested_key": {
+        "default": "Alt+Shift+U"
+      },
+      "description": "Turn Chashma's fixes off or on for this page"
+    }
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "chashma-extension",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Chashma: a browser extension that repairs inaccessible web pages for screen reader users",
   "scripts": {

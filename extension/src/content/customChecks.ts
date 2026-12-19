@@ -38,12 +38,14 @@ function looksClickable(el: Element): boolean {
   return getComputedStyle(el).cursor === "pointer";
 }
 
-export function findFakeButtons(doc: Document = document): Issue[] {
-  const issues: Issue[] = [];
+/** The clickable boxes themselves. Stage 2's repair rule uses this list too. */
+export function findFakeButtonElements(doc: Document = document): Element[] {
+  const found: Element[] = [];
   const all = doc.body ? doc.body.querySelectorAll("*") : [];
 
   for (const el of Array.from(all)) {
     if (isInteractive(el) || !looksClickable(el) || !isVisible(el)) continue;
+    if (el.id === "chashma-live") continue;
 
     // Skip anything inside a real control: a pointer <span> inside a <button> is fine.
     if (el.parentElement?.closest(NATIVE_INTERACTIVE) || hasInteractiveAncestor(el)) continue;
@@ -53,17 +55,20 @@ export function findFakeButtons(doc: Document = document): Issue[] {
     const parent = el.parentElement;
     if (parent && parent !== doc.body && looksClickable(parent) && !isInteractive(parent)) continue;
 
-    // Plain images inside are reported by other rules; we care about the clickable container.
-    issues.push({
-      source: "chashma",
-      ruleId: "fake-button",
-      impact: "serious",
-      help: "Clickable element is not a real button or link, so keyboard and screen reader users cannot reach it",
-      selector: getSelector(el),
-      snippet: getSnippet(el),
-    });
+    found.push(el);
   }
-  return issues;
+  return found;
+}
+
+export function findFakeButtons(doc: Document = document): Issue[] {
+  return findFakeButtonElements(doc).map((el) => ({
+    source: "chashma",
+    ruleId: "fake-button",
+    impact: "serious",
+    help: "Clickable element is not a real button or link, so keyboard and screen reader users cannot reach it",
+    selector: getSelector(el),
+    snippet: getSnippet(el),
+  }));
 }
 
 function hasInteractiveAncestor(el: Element): boolean {

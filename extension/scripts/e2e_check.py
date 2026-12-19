@@ -13,12 +13,13 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXT = os.path.join(HERE, "..", "dist")
 PAGES = os.path.join(HERE, "..", "..", "test-pages")
+PORT = int(os.environ.get("PORT", "8799"))
 CHROME = os.environ.get("CHROME_PATH")  # optional: path to Chrome for Testing / Chromium
 def serve():
     h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=PAGES)
     h.log_message = lambda *a: None
     socketserver.TCPServer.allow_reuse_address = True
-    s = socketserver.TCPServer(("127.0.0.1", 8799), h); s.serve_forever()
+    s = socketserver.TCPServer(("127.0.0.1", PORT), h); s.serve_forever()
 threading.Thread(target=serve, daemon=True).start()
 async def main():
     async with async_playwright() as p:
@@ -28,24 +29,50 @@ async def main():
         page = await ctx.new_page()
         logs = []
         page.on("console", lambda m: logs.append(m.text))
-        await page.goto("http://127.0.0.1:8799/results-form.html")
+        await page.goto(f"http://127.0.0.1:{PORT}/results-form.html")
         await page.wait_for_timeout(4000)
         print("\n".join(l for l in logs if "Chashma" in l) or "NO CHASHMA LOG")
-        sws = ctx.service_workers
-        if not sws:
-            sws = [await ctx.wait_for_event("serviceworker", timeout=5000)]
+
+        sws = ctx.service_workers or [await ctx.wait_for_event("serviceworker", timeout=5000)]
         sw = sws[0]
         data = await sw.evaluate("chrome.storage.session.get(null)")
-        for k, r in data.items():
-            print(k, r["pagePattern"], r["fingerprint"], r["durationMs"], "ms")
-            for i in r["issues"]:
-                print(f'  {i["source"]:8} {i["ruleId"]:14} {i["impact"]:9} {i["selector"]}')
+        key = list(data.keys())[0]
+        r = data[key]
+        print(f"\nPage {r['pagePattern']}  fingerprint {r['fingerprint']}  {r['durationMs']} ms")
+        print(f"Problems before: {len(r['issues'])}   after: {len(r['issuesAfter'])}   fixes: {len(r['fixes'])}")
+        for f in r["fixes"]:
+            print(f"  FIX  {f['type']:17} {f['value']!r:40} via {f['method']}")
+        for i in r["issuesAfter"]:
+            print(f"  LEFT {i['ruleId']:14} {i['impact']:9} {i['selector']}")
+
+        print("\nWhat a screen reader is given now (accessibility tree):")
+        print(await page.locator("body").aria_snapshot())
+
+        print("\nPressing Tab through the page:")
+        for _ in range(10):
+            await page.keyboard.press("Tab")
+            info = await page.evaluate("""() => { const e = document.activeElement; if (!e || e === document.body) return 'body';
+              const lb = e.getAttribute('aria-labelledby'); const name = e.getAttribute('aria-label') || (lb && document.getElementById(lb)?.textContent) || e.textContent.trim().slice(0,40) || e.value || '';
+              return `${e.tagName.toLowerCase()} role=${e.getAttribute('role')||'-'} name=${JSON.stringify(name.trim())}`; }""")
+            print("  ", info)
+
+        # Enter on a repaired exam "button" should do what a mouse click does.
+        await page.locator("[data-chashma-fix=fake-button]").nth(1).focus()
+        await page.keyboard.press("Enter")
+        print("\nAfter Enter on 2nd exam button, heading reads:", await page.locator("#exam-name").text_content())
+
         ext_id = sw.url.split("/")[2]
+        tid = key.split(":")[1]
         pop = await ctx.new_page()
-        tid = list(data.keys())[0].split(":")[1]
         await pop.goto(f"chrome-extension://{ext_id}/popup.html?tabId={tid}")
         await pop.wait_for_timeout(500)
         await pop.screenshot(path=os.path.join(HERE, "popup.png"), full_page=True)
-        print("Popup screenshot saved to scripts/popup.png")
+        await pop.click("#toggle")
+        await pop.wait_for_timeout(800)
+        off = await page.evaluate("document.querySelectorAll('[data-chashma-fix]').length")
+        live = await page.evaluate("document.getElementById('chashma-live').textContent")
+        print(f"\nAfter 'Turn fixes off': {off} repaired elements left on page; live region says {live!r}")
+        await pop.screenshot(path=os.path.join(HERE, "popup-off.png"), full_page=True)
+        print("Popup screenshots saved to scripts/popup.png and scripts/popup-off.png")
         await ctx.close()
 asyncio.run(main())

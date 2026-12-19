@@ -24,12 +24,15 @@ export const AXE_RULES = [
   "aria-hidden-focus",
 ];
 
-export async function runAxe(root: Document = document): Promise<Issue[]> {
+/** Run the scan. `exclude` lists selectors to skip, such as Chashma's own live region. */
+export async function runAxe(root: Document = document, exclude: string[] = []): Promise<Issue[]> {
   // Ignore any rule id this axe-core version doesn't know, instead of crashing.
   const known = new Set(axe.getRules().map((r) => r.ruleId));
   const rules = AXE_RULES.filter((id) => known.has(id));
 
-  const results = await axe.run(root, {
+  // With only `exclude` given, axe scans the whole document except those parts.
+  const context: axe.ElementContext = exclude.length ? { exclude: exclude.map((sel) => [sel]) } : root;
+  const results = await axe.run(context, {
     runOnly: { type: "rule", values: rules },
     resultTypes: ["violations"],
   });

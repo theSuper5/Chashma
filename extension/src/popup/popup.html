@@ -9,6 +9,26 @@
     <main>
       <h1>Chashma</h1>
       <p id="status" role="status">Loading the report for this page…</p>
+      <div id="summary" hidden>
+        <dl>
+          <dt>Problems found</dt>
+          <dd id="before"></dd>
+          <dt>Left after fixes</dt>
+          <dd id="after"></dd>
+          <dt>Fixes applied</dt>
+          <dd id="fixcount"></dd>
+        </dl>
+        <button id="toggle" type="button"></button>
+        <p class="hint">Shortcut on any page: Alt + Shift + U</p>
+      </div>
+      <section id="fixes" aria-labelledby="fixes-heading" hidden>
+        <h2 id="fixes-heading">Fixes applied</h2>
+        <ul id="fix-list"></ul>
+      </section>
+      <section id="groups-section" aria-labelledby="groups-heading" hidden>
+        <h2 id="groups-heading">Problems still on this page</h2>
+        <div id="groups"></div>
+      </section>
       <dl id="meta" hidden>
         <dt>Page</dt>
         <dd id="pattern"></dd>
@@ -17,7 +37,6 @@
         <dt>Scan time</dt>
         <dd id="duration"></dd>
       </dl>
-      <section id="groups" aria-label="Issues by type"></section>
     </main>
     <script src="popup.js"></script>
   </body>
