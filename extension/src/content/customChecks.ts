@@ -55,9 +55,20 @@ export function findFakeButtonElements(doc: Document = document): Element[] {
     const parent = el.parentElement;
     if (parent && parent !== doc.body && looksClickable(parent) && !isInteractive(parent)) continue;
 
+    // An icon with no text right next to a real link is a duplicate click target for mouse users,
+    // not a barrier: keyboard users use the link (e.g. "Read More" + arrow icon on Parivahan).
+    if (isRedundantIcon(el)) continue;
+
     found.push(el);
   }
   return found;
+}
+
+function isRedundantIcon(el: Element): boolean {
+  const hasText = (el.textContent ?? "").trim() !== "" || el.hasAttribute("title") || el.hasAttribute("aria-label");
+  if (hasText) return false;
+  const parent = el.parentElement;
+  return !!parent && Array.from(parent.querySelectorAll("a[href]")).some((a) => (a.textContent ?? "").trim() !== "");
 }
 
 export function findFakeButtons(doc: Document = document): Issue[] {

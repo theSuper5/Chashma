@@ -4,7 +4,7 @@ import type { FixApplier } from "./applier";
 import { repairLabels } from "./labels";
 import { repairFakeButtons } from "./controls";
 import { repairIconNames, repairSkipLinks } from "./names";
-import { repairBannerLandmark, repairMainLandmark, repairSearchLandmark } from "./landmarks";
+import { repairBannerLandmark, repairMainByHeadings, repairMainLandmark, repairSearchLandmark } from "./landmarks";
 
 export function runRepairs(doc: Document, applier: FixApplier): void {
   repairLabels(doc, applier);
@@ -14,6 +14,7 @@ export function runRepairs(doc: Document, applier: FixApplier): void {
   repairMainLandmark(doc, applier);
   repairSearchLandmark(doc, applier);
   repairBannerLandmark(doc, applier);
+  repairMainByHeadings(doc, applier); // after banner/search, so they are excluded
 }
 
 export { FixApplier } from "./applier";

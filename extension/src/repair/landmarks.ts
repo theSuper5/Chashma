@@ -71,3 +71,32 @@ export function repairBannerLandmark(doc: Document, applier: FixApplier): void {
   if (!outer) return;
   applier.apply(outer, { role: "banner" }, { type: "landmark", value: "banner", method: "header-class" });
 }
+
+// Repair rule 8: mark the main area on pages with no form (home pages, info pages).
+// Picks the element that holds the most headings, as long as it does not also hold the
+// navigation, header or footer. Needs at least 3 headings to be confident.
+const OUTER_AREAS = "nav, footer, [role=navigation], [role=banner], [role=contentinfo], [role=search]";
+
+export function repairMainByHeadings(doc: Document, applier: FixApplier): void {
+  if (doc.querySelector("main, [role=main]")) return;
+  const headings = Array.from(doc.body.querySelectorAll("h1, h2, h3, h4, h5, h6")).filter((h) => !h.closest(OUTER_AREAS));
+  if (headings.length < 3) return;
+
+  let best: Element | null = null;
+  let bestCount = 0;
+  const seen = new Set<Element>();
+  for (const h of headings) {
+    for (let c = h.parentElement; c && c !== doc.body; c = c.parentElement) {
+      if (seen.has(c)) continue;
+      seen.add(c);
+      if (c.hasAttribute("role") || c.matches(OUTER_AREAS) || c.querySelector(OUTER_AREAS) || c.closest(OUTER_AREAS)) continue;
+      const count = headings.filter((x) => c.contains(x)).length;
+      if (count > bestCount) {
+        best = c;
+        bestCount = count;
+      }
+    }
+  }
+  if (!best || bestCount < 3) return;
+  applier.apply(best, { role: "main" }, { type: "landmark", value: "main", method: "most-headings" });
+}

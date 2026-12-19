@@ -76,3 +76,13 @@ describe("isSkipTarget", () => {
     expect(isSkipTarget("#footer")).toBe(false);
   });
 });
+
+import { isGenericLinkText } from "../src/repair/clues";
+
+describe("isGenericLinkText", () => {
+  it("spots link texts that don't say where they go", () => {
+    expect(isGenericLinkText("Read More")).toBe(true);
+    expect(isGenericLinkText("Click here »")).toBe(true);
+    expect(isGenericLinkText("mParivahan")).toBe(false);
+  });
+});

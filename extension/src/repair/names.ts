@@ -3,6 +3,7 @@
 // Problem: a link that only contains an icon (logo, refresh symbol) has no text,
 // so NVDA says just "link".
 // Clues we trust, in order:
+//   0. a named link next to it going to the same address (Stage 2.2)
 //   1. where the link goes: index.php -> "Home", admit_card.pdf -> "Admit card (PDF)"
 //   2. icon words in class names: "fa-refresh", "btn-print" -> "Refresh", "Print"
 //   3. icon words in an image's file name: print.png -> "Print"
@@ -10,8 +11,8 @@
 //
 // Repair rule 4: images inside a link we just named are decorative -> alt="".
 import type { FixApplier } from "./applier";
-import { iconWordLabel, isSkipTarget, labelFromHref } from "./clues";
-import { hasAccessibleName, isVisible } from "../shared/a11y";
+import { iconWordLabel, isGenericLinkText, isSkipTarget, labelFromHref } from "./clues";
+import { hasAccessibleName, innerName, isVisible } from "../shared/a11y";
 
 const ICON_CONTROLS = "a[href], button, [role=button], [role=link]";
 
@@ -47,14 +48,40 @@ function imageFileClues(el: Element): string {
     .join(" ");
 }
 
+/**
+ * Clue 0: an icon link next to a named link that goes to the same address is a duplicate
+ * (e.g. "Read More" + an arrow icon). Name it like that link; if that link only says
+ * "Read more", use the card's heading instead, e.g. "mParivahan".
+ */
+function sameHrefLabel(el: Element, doc: Document): string {
+  const href = (el as HTMLAnchorElement).href;
+  if (!href || (el.getAttribute("href") ?? "").trim() === "#") return "";
+  let container: Element | null = el.parentElement;
+  for (let level = 0; level < 4 && container && container !== doc.body; level++, container = container.parentElement) {
+    const twin = Array.from(container.querySelectorAll("a[href]")).find(
+      (a) => a !== el && (a as HTMLAnchorElement).href === href && innerName(a),
+    );
+    if (!twin) continue;
+    const twinText = innerName(twin);
+    if (!isGenericLinkText(twinText)) return twinText;
+    // Generic twin: look for the nearest heading in the same card.
+    for (let c: Element | null = container; c && c !== doc.body; c = c.parentElement) {
+      const heading = c.querySelector("h1, h2, h3, h4, h5, h6, [role=heading]");
+      if (heading && innerName(heading)) return innerName(heading);
+    }
+    return twinText;
+  }
+  return "";
+}
+
 export function repairIconNames(doc: Document, applier: FixApplier): void {
   doc.querySelectorAll(ICON_CONTROLS).forEach((el) => {
     if (!isVisible(el) || hasAccessibleName(el)) return;
 
-    let label = "";
-    let method = "";
+    let label = sameHrefLabel(el, doc);
+    let method = "same-href";
     const href = el.getAttribute("href");
-    if (href) {
+    if (!label && href) {
       label = labelFromHref(href, doc.location.href);
       method = label === "Home" ? "href-home" : "href-file";
     }

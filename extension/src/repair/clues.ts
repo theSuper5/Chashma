@@ -102,3 +102,10 @@ export function textSizeLabel(text: string): string {
 export function isSkipTarget(href: string): boolean {
   return /^#(main|main-?content|content|maincontent|primary|skip-?target|skip-?content)$/i.test(href.trim());
 }
+
+/** Link texts that don't say where they go on their own ("Read more", "Click here"). */
+export function isGenericLinkText(text: string): boolean {
+  return /^(read\s*more|more|click\s*here|here|details|view|view\s*more|know\s*more|learn\s*more|go|next|submit)$/i.test(
+    text.replace(/[\s»›>.…]+$/g, "").trim(),
+  );
+}
