@@ -9,7 +9,7 @@ const FIX_NAMES: Record<FixRecord["type"], string> = {
   "fake-button": "Clickable box made a button",
   "link-name": "Icon link named",
   "decorative-image": "Decorative image hidden",
-  landmark: "Main area marked",
+  landmark: "Page area marked",
 };
 
 let tabId: number | undefined;
