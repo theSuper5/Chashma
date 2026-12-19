@@ -8,23 +8,30 @@ Built by team **theSuper5** for INCEPTRIX 3.0.
 
 1. Wait for the page to settle
 2. Identify the page (privacy-safe URL pattern + structure fingerprint)
-3. Apply known fixes from the shared fix library *(Stage 3)*
+3. Apply known fixes from the shared fix library
 4. Detect issues with axe-core and our own checks
-5. Rule-based repairs, no AI *(Stage 2)*
+5. Rule-based repairs, no AI
 6. AI labelling for leftovers, with privacy masking *(Stage 4)*
-7. Announce the result to the screen reader *(Stage 2)*
+7. Announce the result to the screen reader
 
 Department reports, the review dashboard and the PDF/OCR feature come in Stage 5 and later.
 
-## Current status: Stage 1 (detect only)
+## Current status: Stage 3 (detect + rule-based repair + shared fix library)
 
-The extension scans every page you open and lists the problems it finds. **It does not change pages yet.** See [docs/stage-1.md](docs/stage-1.md).
+The extension scans every page, repairs what it can with clear rules (field labels, clickable boxes, icon links, skip links, decorative images, main/search/banner areas), announces the fixes to the screen reader, and shows before/after numbers. **Alt + Shift + U** switches all fixes off and on; **Alt + Shift + R** reports a wrong fix. Fixes are saved in a shared library (FastAPI backend) and reused by the next visitor; without the backend, Chashma works on its own. No AI yet.
+
+- [docs/stage-1.md](docs/stage-1.md): detection
+- [docs/stage-2.md](docs/stage-2.md): repairs
+- [docs/stage-2.1.md](docs/stage-2.1.md): fixes after the first real-portal test (Parivahan)
+- [docs/stage-2.2.md](docs/stage-2.2.md): fixes after the Parivahan home page test
+- [docs/stage-3.md](docs/stage-3.md): the shared fix library
+- [backend/README.md](backend/README.md): running the backend
 
 ## Repository layout
 
 ```
 extension/    Chrome extension (TypeScript, Manifest V3)
-backend/      FastAPI + PostgreSQL (Stage 3)
+backend/      FastAPI fix library (SQLite by default, PostgreSQL optional)
 dashboard/    Review dashboard (Stage 5)
 test-pages/   Pages we test on, including deliberately broken ones
 docs/         How each stage works, metrics, slides
@@ -47,7 +54,9 @@ Then in Chrome:
 3. Click **Load unpacked** and choose the `extension/dist` folder
 4. Open a page and click the Chashma icon (pin it from the puzzle-piece menu)
 
-Details, including how to test with NVDA, are in [docs/stage-1.md](docs/stage-1.md).
+Optional, for the shared fix library: start the backend as described in [backend/README.md](backend/README.md). Without it, Chashma still works on its own.
+
+Details, including how to test with NVDA, are in the `docs/` folder.
 
 ## Team
 
@@ -63,8 +72,9 @@ Details, including how to test with NVDA, are in [docs/stage-1.md](docs/stage-1.
 
 - [axe-core](https://github.com/dequelabs/axe-core) by Deque Systems (MPL-2.0): accessibility rule engine
 - [esbuild](https://esbuild.github.io), [TypeScript](https://www.typescriptlang.org), [Vitest](https://vitest.dev), [Playwright](https://playwright.dev): build and test tools
-- Later stages: pdf.js, Tesseract OCR, FastAPI, PostgreSQL
+- [FastAPI](https://fastapi.tiangolo.com), [SQLAlchemy](https://www.sqlalchemy.org), [Pydantic](https://docs.pydantic.dev), [Uvicorn](https://www.uvicorn.org): backend
+- Later stages: pdf.js, Tesseract OCR
 
 ## Use of AI tools
 
-In line with the INCEPTRIX guidelines on responsible AI use: the initial project structure and Stage 1 code were drafted with the help of an AI assistant (Claude). Each team member owns one module, reviews and modifies it, tests it on real portals, and documents it in `docs/`. Further AI-assisted work (for example GitHub Copilot) is noted in each stage's doc.
+In line with the INCEPTRIX guidelines on responsible AI use: the initial project structure and the Stage 1 to 3 code were drafted with the help of an AI assistant (Claude). Each team member owns one module, reviews and modifies it, tests it on real portals, and documents it in `docs/`. Further AI-assisted work (for example GitHub Copilot) is noted in each stage's doc.

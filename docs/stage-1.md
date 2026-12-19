@@ -23,6 +23,8 @@ While coding, run `npm run watch` so every save rebuilds, then click the reload 
 
 ## 2. What you should see
 
+> Numbers below are from Stage 1. In Stage 2 the test page was adjusted (image captcha, logo links to `index.php`), so the scan now finds 13 problems before repairs. See [stage-2.md](stage-2.md).
+
 On `test-pages/results-form.html` the badge on the Chashma icon shows **14**, and the popup lists:
 
 | Problem | Rule | Count |

@@ -5,6 +5,7 @@ Pages we develop and demo on, so we don't depend on live government sites (which
 | File | What it is |
 | --- | --- |
 | `results-form.html` | Fictional exam-results portal with the same mistakes as real ones: unlabelled fields, clickable `div`s, unnamed icon links, an image-only captcha |
+| `gov-portal.html` | Fictional department home page with patterns from parivahan.gov.in: A-/A/A+ controls, icon search button, header block, hidden skip link, no main area, service cards with duplicate arrow links |
 
 ## Adding a real portal
 
@@ -20,3 +21,13 @@ These copies are for our own testing only. Don't publish them.
 | File | Source | Saved on | Notes |
 | --- | --- | --- | --- |
 | | | | |
+
+## Live portal results
+
+| Portal page | Date | Chashma version | Before | After | Fixes | Fixes correct? | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| parivahan.gov.in (home) | 19 Dec 2026 | 0.2.0 | 51 | 39 | 9 | to check | |
+| parivahan.gov.in (home) | 19 Dec 2026 | 0.2.1 | 51 | 34 | 10 | 6 of 10 | 4 arrow links wrongly named "Next"; fixed in 0.2.2 |
+| parivahan.gov.in (home) | 19 Dec 2026 | 0.2.2 | 51 | 11 | 11 | to check | One "main area" fix clears ~25 "outside page sections" problems at once |
+| parivahan.gov.in/content/screen-reader-access | 19 Dec 2026 | 0.2.0 | 19 | 12 | 4 | 3 of 4 named badly | A-/A/A+ read as symbols; fixed in 0.2.1 |
+| parivahan.gov.in/content/screen-reader-access | 19 Dec 2026 | 0.2.1 | 19 | 4 | 7 | 7 of 7 | Left: logo/title block, marquee (moving text), footer heading jump |

@@ -1,7 +1,7 @@
 // Popup shown when you click the Chashma icon.
 // The popup itself must be accessible too: real headings, lists, a real button
 // and a status line, so a screen reader user can review it with H, Tab and arrows.
-import type { FixRecord, Issue, PageReport, ToggleMessage } from "../shared/types";
+import type { FixRecord, Issue, PageReport, ReportFixMessage, ToggleMessage } from "../shared/types";
 
 const IMPACT_ORDER = ["critical", "serious", "moderate", "minor"];
 const FIX_NAMES: Record<FixRecord["type"], string> = {
@@ -10,6 +10,7 @@ const FIX_NAMES: Record<FixRecord["type"], string> = {
   "link-name": "Icon link named",
   "decorative-image": "Decorative image hidden",
   landmark: "Page area marked",
+  heading: "Heading marked",
 };
 
 let tabId: number | undefined;
@@ -26,12 +27,33 @@ const byId = (id: string) => document.getElementById(id)!;
 function renderFixes(fixes: FixRecord[]): void {
   const list = byId("fix-list");
   list.replaceChildren();
-  for (const fix of fixes) {
+  fixes.forEach((fix, index) => {
+    if (fix.removed) return;
     const item = el("li");
-    item.append(el("strong", FIX_NAMES[fix.type]), document.createTextNode(`: ${fix.value} `), el("span", `(${fix.method})`, "hint"));
+    const origin = fix.source === "library" ? `from library, ${fix.status ?? "suggested"}` : fix.method;
+    item.append(el("strong", FIX_NAMES[fix.type]), document.createTextNode(`: ${fix.value} `), el("span", `(${origin})`, "hint"), document.createTextNode(" "));
+    const button = el("button", "Report wrong", "small");
+    button.type = "button";
+    // A unique name for each button, so a screen reader user knows which fix it reports.
+    button.setAttribute("aria-label", `Report wrong fix: ${FIX_NAMES[fix.type]}, ${fix.value}`);
+    button.addEventListener("click", () => sendToPage({ type: "chashma/report-fix", index }));
+    item.append(button);
     list.append(item);
+  });
+  byId("fixes").hidden = fixes.every((f) => f.removed);
+}
+
+function renderLibrary(report: PageReport): void {
+  const lib = report.library;
+  const line = byId("library");
+  if (lib.state === "offline") {
+    line.textContent = "Fix library: offline. Chashma is working on its own.";
+    return;
   }
-  byId("fixes").hidden = fixes.length === 0;
+  const parts = [`${lib.reused} fixes reused`, `${lib.saved} new saved`];
+  if (lib.notFound) parts.push(`${lib.notFound} not applied (element not found)`);
+  if (lib.stale) parts.push(`${lib.stale} saved for an older layout`);
+  line.textContent = `Fix library: connected. ${parts.join(", ")}.`;
 }
 
 function renderIssues(issues: Issue[]): void {
@@ -73,16 +95,20 @@ function render(report: PageReport | undefined): void {
   }
 
   const left = report.fixesEnabled ? report.issuesAfter : report.issues;
+  const active = report.fixes.filter((f) => !f.removed).length;
+  const fixesText = active === 1 ? "1 fix" : `${active} fixes`;
+  const problemsText = left.length === 1 ? "1 problem" : `${left.length} problems`;
   status.textContent = report.fixesEnabled
-    ? `${report.fixes.length} fixes applied. ${left.length} problems left.`
-    : `Fixes are off. ${left.length} problems on the original page.`;
+    ? `${fixesText} applied. ${problemsText} left.`
+    : `Fixes are off. ${problemsText} on the original page.`;
 
   byId("summary").hidden = false;
   byId("before").textContent = String(report.issues.length);
   byId("after").textContent = String(report.issuesAfter.length);
-  byId("fixcount").textContent = String(report.fixes.length);
+  byId("fixcount").textContent = String(active);
   byId("toggle").textContent = report.fixesEnabled ? "Turn fixes off" : "Turn fixes on";
 
+  renderLibrary(report);
   renderFixes(report.fixesEnabled ? report.fixes : []);
   renderIssues(left);
 
@@ -103,9 +129,8 @@ async function load(): Promise<void> {
   render(stored[key] as PageReport | undefined);
 }
 
-byId("toggle").addEventListener("click", async () => {
+async function sendToPage(message: ToggleMessage | ReportFixMessage): Promise<void> {
   if (tabId === undefined) return;
-  const message: ToggleMessage = { type: "chashma/toggle" };
   try {
     await chrome.tabs.sendMessage(tabId, message);
   } catch {
@@ -113,7 +138,9 @@ byId("toggle").addEventListener("click", async () => {
     return;
   }
   // Give the background worker a moment to store the updated report.
-  setTimeout(load, 150);
-});
+  setTimeout(load, 250);
+}
+
+byId("toggle").addEventListener("click", () => sendToPage({ type: "chashma/toggle" }));
 
 load();

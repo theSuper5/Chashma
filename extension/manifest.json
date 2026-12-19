@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Chashma",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Spectacles for your screen reader: finds and repairs accessibility problems on web pages.",
   "permissions": [
     "storage"
@@ -32,6 +32,16 @@
         "default": "Alt+Shift+U"
       },
       "description": "Turn Chashma's fixes off or on for this page"
+    },
+    "report-fix": {
+      "suggested_key": {
+        "default": "Alt+Shift+R"
+      },
+      "description": "Report the Chashma fix on the focused element as wrong"
     }
-  }
+  },
+  "host_permissions": [
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ]
 }

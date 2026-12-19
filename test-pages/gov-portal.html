@@ -1,0 +1,104 @@
+<!doctype html>
+<!--
+  Chashma test page 2: a fictional government department home page.
+  It copies the header patterns we found on parivahan.gov.in (19 Dec 2026),
+  common to many Indian government sites built on the same templates (GIGW).
+
+  Deliberate patterns (what Chashma should do):
+   1. Text size controls "A-", "A", "A+" are clickable <div>s WITH a title
+      -> buttons named from the title ("Font Size Decrease"), not "A minus"
+   2. Same controls in a second copy WITHOUT a title
+      -> buttons named "Decrease text size" / "Normal text size" / "Increase text size"
+   3. Search form: one box (name="keys") + an icon-only button
+      -> button named "Search"; form marked as the search area
+   4. Header block whose id contains "headertop", no <header>/banner
+      -> marked as the banner
+   5. Empty, hidden "skip to main content" link (href="#main-content")
+      -> named "Skip to main content"
+   6. Footer heading jumps from h1 to h3 -> left alone on purpose (heading-order)
+   7. No <main>; content area holds the headings -> marked main by "most headings" (2.2)
+   8. Card: "Read More" link + clickable arrow <i> with no text -> NOT reported (redundant icon) (2.2)
+   9. Card: "Read More" link + arrow-icon link to the SAME address -> named after the card
+      heading "mTransport App", not "Next" (2.2)
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sample Transport Department</title>
+    <style>
+      body { font-family: sans-serif; margin: 0; }
+      #block-theme-headertop { background: #1452a8; color: #fff; padding: 8px 24px; display: flex; justify-content: space-between; align-items: center; }
+      #block-theme-headertop ul { list-style: none; display: flex; gap: 14px; margin: 0; padding: 0; align-items: center; }
+      #block-theme-headertop a { color: #fff; text-decoration: none; font-weight: 600; }
+      .fontsize { cursor: pointer; font-weight: 700; }
+      .search input { padding: 6px; }
+      .search button { width: 32px; height: 30px; }
+      .fa-search::before { content: "\1F50D"; }
+      .logo-row { padding: 12px 24px; border-bottom: 1px solid #ccc; font-weight: 700; }
+      nav ul { list-style: none; display: flex; gap: 24px; padding: 12px 24px; margin: 0; }
+      main { padding: 0 24px; }
+      .skip { position: absolute; left: -9999px; }
+      .page-content { padding: 0 24px; }
+      .cards { display: flex; gap: 16px; }
+      .card { border: 1px solid #ccc; border-radius: 8px; padding: 12px; width: 240px; }
+      .fa-arrow-right::before { content: "\2192"; margin-left: 8px; }
+      footer { background: #0b2a40; color: #fff; padding: 16px 24px; margin-top: 24px; }
+      footer a { color: #9cf; }
+    </style>
+  </head>
+  <body>
+    <div id="block-theme-headertop">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="#main-list">Skip to navigation</a></li>
+        <li><div class="fontsize" title="Font Size Decrease" onclick="resize(-1)">A<sup>-</sup></div></li>
+        <li><div class="fontsize" title="Normal Font" onclick="resize(0)">A</div></li>
+        <li><div class="fontsize" title="Font Size Increase" onclick="resize(1)">A<sup>+</sup></div></li>
+        <li><span class="fontsize" onclick="resize(-1)">A-</span></li>
+        <li><span class="fontsize" onclick="resize(0)">A</span></li>
+        <li><span class="fontsize" onclick="resize(1)">A+</span></li>
+      </ul>
+      <form class="search" action="#" onsubmit="event.preventDefault()">
+        <input type="text" name="keys" placeholder="Search" />
+        <button type="submit" class="btn"><i class="fa fa-search"></i></button>
+      </form>
+    </div>
+    <div class="logo-row">SAMPLE TRANSPORT DEPARTMENT · Government of Example State</div>
+    <nav id="main-list">
+      <ul>
+        <li><a href="/about">About Us</a></li>
+        <li><a href="/services">Online Services</a></li>
+        <li><a href="/contact">Contact Us</a></li>
+      </ul>
+    </nav>
+    <div class="page-content">
+      <a href="#main-content" id="main-content" class="skip"></a>
+      <h1>Welcome to the Sample Transport Department</h1>
+      <p>Online services for licences and vehicles.</p>
+      <h2>Vehicle Related Services</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Vehicle Registration</h3>
+          <p>All vehicle registration services in one place.</p>
+          <div class="more"><a href="/vehicle-registration">Read More</a><i class="fa fa-arrow-right" style="cursor: pointer"></i></div>
+        </div>
+        <div class="card">
+          <h3>mTransport App</h3>
+          <p>Your documents on your phone.</p>
+          <div class="more"><a href="https://app.example.in/">Read More</a> <a href="https://app.example.in/"><i class="fa fa-arrow-right"></i></a></div>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <h3>Terms and Policies</h3>
+      <a href="/privacy">Privacy Policy</a>
+    </footer>
+    <script>
+      let size = 16;
+      function resize(step) {
+        size = step === 0 ? 16 : size + step * 2;
+        document.body.style.fontSize = size + "px";
+      }
+    </script>
+  </body>
+</html>

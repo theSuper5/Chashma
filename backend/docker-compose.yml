@@ -1,0 +1,29 @@
+# Optional: run the fix library with PostgreSQL instead of SQLite.
+#   docker compose up --build
+# The API is then at http://localhost:8000 and the database at localhost:5432.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: chashma
+      POSTGRES_PASSWORD: chashma   # local development only
+      POSTGRES_DB: chashma
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chashma"]
+      interval: 3s
+      retries: 10
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://chashma:chashma@db:5432/chashma
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pgdata:

@@ -18,8 +18,10 @@ export interface Issue {
   snippet: string;
 }
 
-/** The kinds of repair Stage 2 makes. */
-export type FixType = "label" | "fake-button" | "link-name" | "decorative-image" | "landmark";
+import type { Locator } from "./locator";
+
+/** The kinds of repair Chashma makes. */
+export type FixType = "label" | "fake-button" | "link-name" | "decorative-image" | "landmark" | "heading";
 
 /** One repair Chashma made on the page. */
 export interface FixRecord {
@@ -30,6 +32,33 @@ export interface FixRecord {
   value: string;
   /** Which rule produced it, e.g. "layout-above", "class-keyword", "href-home" */
   method: string;
+  /** "rule" = worked out on this visit; "library" = reused from the shared fix library */
+  source: "rule" | "library" | "ai";
+  /** Attributes Chashma set (as shared with the library) */
+  attrs?: Record<string, string>;
+  /** True if Enter/Space activation was added */
+  keyboard?: boolean;
+  /** How to find the element again on a later visit */
+  locator?: Locator;
+  /** Id of this fix in the shared library, once saved there */
+  serverId?: number;
+  /** Library review status: suggested | verified */
+  status?: string;
+  /** True after the user reported it as wrong (it is then switched off) */
+  removed?: boolean;
+}
+
+/** What happened with the shared fix library on this page. */
+export interface LibraryStatus {
+  state: "connected" | "offline";
+  /** Fixes reused from the library on this visit */
+  reused: number;
+  /** New fixes this visit saved to the library */
+  saved: number;
+  /** Library fixes whose element could not be found confidently, so were not applied */
+  notFound: number;
+  /** Fixes saved for an older layout of this page (not used) */
+  stale: number;
 }
 
 /** Everything Chashma learned about one page load. */
@@ -48,6 +77,8 @@ export interface PageReport {
   fixes: FixRecord[];
   /** False when the user has switched fixes off */
   fixesEnabled: boolean;
+  /** Shared fix library result */
+  library: LibraryStatus;
   /** ISO timestamp */
   createdAt: string;
 }
@@ -62,3 +93,33 @@ export interface ReportMessage {
 export interface ToggleMessage {
   type: "chashma/toggle";
 }
+
+/** Popup -> page: the user says fix number `index` is wrong. */
+export interface ReportFixMessage {
+  type: "chashma/report-fix";
+  index: number;
+}
+
+/** Shortcut (Alt+Shift+R) -> page: report the fix on the element that has keyboard focus. */
+export interface ReportFocusedMessage {
+  type: "chashma/report-focused";
+}
+
+/** A fix as the library stores and returns it. */
+export interface LibraryFix {
+  id: number;
+  type: FixType;
+  value: string;
+  method: string;
+  source: "rule" | "ai" | "human";
+  status: string;
+  locator: Locator;
+  attrs: Record<string, string>;
+  keyboard: boolean;
+}
+
+/** Page -> background: talk to the library (the background worker does the network calls). */
+export type LibraryRequest =
+  | { type: "chashma/lib-get"; pattern: string; fingerprint: string }
+  | { type: "chashma/lib-submit"; pattern: string; fingerprint: string; fixes: unknown[] }
+  | { type: "chashma/lib-report"; id: number };

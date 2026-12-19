@@ -1,0 +1,138 @@
+// Step 3 of the pipeline: the shared fix library.
+//
+//  - fetchLibrary(): ask the backend (through the background worker) for fixes saved for
+//    this page pattern + fingerprint. Gives up after 1.5 s so a slow or missing server
+//    never blocks the page: Chashma then simply works alone, as in Stage 2.
+//  - applyLibraryFixes(): find each fix's element with its locators and apply it,
+//    after checking its attributes against the safe list.
+//  - submitNewFixes(): send fixes worked out on this visit, so the next visitor reuses them.
+import type { FixApplier } from "../repair/applier";
+import { findByLocator } from "../shared/locator";
+import { safeAttrs } from "../shared/safeAttrs";
+import { hasAccessibleName } from "../shared/a11y";
+import type { FixRecord, LibraryFix, LibraryRequest } from "../shared/types";
+
+const TIMEOUT_MS = 1500;
+
+function ask<T>(request: LibraryRequest): Promise<T | null> {
+  const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), TIMEOUT_MS));
+  const call = chrome.runtime
+    .sendMessage(request)
+    .then((r: { ok: boolean; data?: T }) => (r?.ok ? (r.data as T) : null))
+    .catch(() => null);
+  return Promise.race([call, timeout]);
+}
+
+export interface LookupResult {
+  fixes: LibraryFix[];
+  stale: number;
+}
+
+export function fetchLibrary(pattern: string, fingerprint: string): Promise<LookupResult | null> {
+  return ask<LookupResult>({ type: "chashma/lib-get", pattern, fingerprint });
+}
+
+/**
+ * Has the website fixed this problem itself since the fix was saved? Then leave it alone.
+ * The test depends on the kind of fix: a clickable box with text "A-" already "has a name",
+ * but it is still not a button, so for those we look at the role instead.
+ */
+function siteFixedItself(fix: LibraryFix, el: Element): boolean {
+  switch (fix.type) {
+    case "label":
+    case "link-name":
+      return hasAccessibleName(el);
+    case "fake-button":
+      return el.hasAttribute("role") || el.matches("a[href], button, input, select, textarea, summary");
+    case "landmark":
+    case "heading":
+      return el.hasAttribute("role") || el.matches("main, header, nav, footer, h1, h2, h3, h4, h5, h6");
+    case "decorative-image":
+      return el.getAttribute("alt") === "";
+  }
+}
+
+/** Returns how many fixes were applied and how many could not be placed confidently. */
+export function applyLibraryFixes(doc: Document, applier: FixApplier, fixes: LibraryFix[]): { applied: number; notFound: number } {
+  let applied = 0;
+  let notFound = 0;
+  for (const fix of fixes) {
+    const attrs = safeAttrs(fix.attrs);
+    if (!attrs) continue; // unsafe attribute in a library fix: ignore the whole fix
+
+    const el = findByLocator(doc, fix.locator);
+    if (!el) {
+      notFound++;
+      continue;
+    }
+    if (siteFixedItself(fix, el)) continue;
+
+    const ok = applier.apply(
+      el,
+      attrs,
+      { type: fix.type, value: fix.value, method: fix.method, source: "library", serverId: fix.id, status: fix.status },
+      fix.keyboard && attrs.role === "button",
+    );
+    if (ok) applied++;
+  }
+  return { applied, notFound };
+}
+
+/**
+ * The library stores fixes in a form that works on any visit:
+ * a label made with aria-labelledby points at an id Chashma generated on THIS visit,
+ * so for sharing it becomes aria-label with the label's text.
+ */
+function shareable(record: FixRecord): object | null {
+  if (!record.locator || !record.attrs) return null;
+  let attrs = { ...record.attrs };
+  if (attrs["aria-labelledby"]) {
+    delete attrs["aria-labelledby"];
+    attrs["aria-label"] = record.value;
+  }
+  const safe = safeAttrs(attrs);
+  if (!safe) return null;
+  attrs = safe;
+  return {
+    type: record.type,
+    value: record.value.slice(0, 200),
+    method: record.method,
+    source: record.source === "ai" ? "ai" : "rule",
+    locator: record.locator,
+    attrs,
+    keyboard: !!record.keyboard,
+  };
+}
+
+/**
+ * Send this visit's new fixes. Sets serverId on each record that was saved. Returns the count of NEW fixes saved.
+ * With includeReused, fixes reused from the library are sent too: the library counts them as one more
+ * "sighting", which is the usage signal that moves well-used fixes up the review queue.
+ */
+export async function submitNewFixes(pattern: string, fingerprint: string, records: FixRecord[], includeReused = false): Promise<number> {
+  const pending = records.filter(
+    (r) => !r.removed && (r.source === "library" ? includeReused : r.serverId === undefined),
+  );
+  const payload: object[] = [];
+  const owners: FixRecord[] = [];
+  for (const record of pending) {
+    const item = shareable(record);
+    if (item) {
+      payload.push(item);
+      owners.push(record);
+    }
+  }
+  if (payload.length === 0) return 0;
+
+  const result = await ask<{ ids: number[]; created: boolean[] }>({ type: "chashma/lib-submit", pattern, fingerprint, fixes: payload });
+  if (!result) return 0;
+  result.ids.forEach((id, i) => {
+    owners[i].serverId = id;
+    owners[i].status ??= "suggested";
+  });
+  return result.created.filter(Boolean).length;
+}
+
+export function reportToLibrary(id: number): Promise<unknown> {
+  return ask({ type: "chashma/lib-report", id });
+}

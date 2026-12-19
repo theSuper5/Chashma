@@ -5,7 +5,7 @@
   so the team can test without depending on live government sites.
 
   Deliberate problems (what Chashma should find):
-   1. Logo link with an image that has no alt text          -> link-name, image-alt
+   1. Logo link (to index.php) with an image that has no alt  -> link-name, image-alt
    2. Exam list items are clickable <div>s, not links        -> fake-button (custom check)
    3. "Enter USN" text is not linked to its text box          -> label
    4. "Enter Captcha Code" text is not linked to its box      -> label
@@ -36,7 +36,7 @@
   </head>
   <body>
     <div class="header">
-      <a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Ccircle cx='24' cy='24' r='22' fill='%23999'/%3E%3C/svg%3E" /></a>
+      <a href="index.php"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Ccircle cx='24' cy='24' r='22' fill='%23999'/%3E%3C/svg%3E" /></a>
       <div class="title">Sample University · Examination Results</div>
     </div>
 
@@ -58,7 +58,7 @@
           <div class="field">
             <div class="hint">Enter Captcha Code</div>
             <input type="text" name="captchacode" />
-            <svg class="captcha" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 48"><rect width="140" height="48" fill="#eee"/><text x="20" y="32" font-size="24" font-family="serif" fill="#333" transform="rotate(-4 70 24)">dBn9h</text></svg>
+            <img class="captcha" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 48'%3E%3Crect width='140' height='48' fill='%23eee'/%3E%3Ctext x='20' y='32' font-size='24' font-family='serif' fill='%23333' transform='rotate(-4 70 24)'%3EdBn9h%3C/text%3E%3C/svg%3E" alt="CAPTCHA code" />
             <a href="#" class="refresh"></a>
           </div>
           <button type="submit" class="btn">Submit</button>

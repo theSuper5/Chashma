@@ -2,8 +2,15 @@
 node_modules/
 extension/dist/
 
+# Backend: local database and virtual environment
+backend/chashma.db
+backend/.venv/
+.venv/
+
 # Test artefacts
 extension/scripts/.e2e-profile/
+extension/scripts/.e2e-*/
+extension/scripts/*.png
 extension/scripts/popup.png
 __pycache__/
 .pytest_cache/
