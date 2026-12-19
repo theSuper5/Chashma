@@ -1,0 +1,21 @@
+{
+  "name": "chashma-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chashma: a browser extension that repairs inaccessible web pages for screen reader users",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "axe-core": "^4.14.1"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Chashma</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Chashma</h1>
+      <p id="status" role="status">Loading the report for this page…</p>
+      <dl id="meta" hidden>
+        <dt>Page</dt>
+        <dd id="pattern"></dd>
+        <dt>Structure fingerprint</dt>
+        <dd id="fingerprint"></dd>
+        <dt>Scan time</dt>
+        <dd id="duration"></dd>
+      </dl>
+      <section id="groups" aria-label="Issues by type"></section>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

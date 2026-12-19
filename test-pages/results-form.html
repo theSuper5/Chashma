@@ -1,0 +1,76 @@
+<!doctype html>
+<!--
+  Chashma test page: a fictional exam-results portal.
+  It deliberately copies common accessibility mistakes found on real portals,
+  so the team can test without depending on live government sites.
+
+  Deliberate problems (what Chashma should find):
+   1. Logo link with an image that has no alt text          -> link-name, image-alt
+   2. Exam list items are clickable <div>s, not links        -> fake-button (custom check)
+   3. "Enter USN" text is not linked to its text box          -> label
+   4. "Enter Captcha Code" text is not linked to its box      -> label
+   5. Captcha refresh is an icon link with no name            -> link-name
+   6. Captcha is an image only, with no audio alternative     -> (flag for the department report)
+   7. No <main> or other page sections                        -> region
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sample University Results</title>
+    <style>
+      body { font-family: sans-serif; background: #f0f0f0; margin: 0; }
+      .header { background: #555; color: #fff; padding: 12px 24px; display: flex; align-items: center; gap: 16px; }
+      .header img { width: 48px; height: 48px; background: #ddd; border-radius: 50%; }
+      .title { font-size: 22px; font-weight: bold; }
+      .wrap { display: flex; gap: 24px; padding: 24px; }
+      .panel { background: #fff; border: 1px solid #ccc; padding: 16px; flex: 1; }
+      .exam { background: #d6ebf5; border: 1px solid #a9d0e3; padding: 10px; margin: 8px 0; cursor: pointer; color: #245; font-weight: 600; }
+      .exam img { width: 12px; height: 12px; }
+      .field { margin: 12px 0; }
+      .hint { font-size: 13px; color: #444; }
+      input { padding: 8px; width: 240px; }
+      .captcha { display: inline-block; width: 140px; height: 48px; vertical-align: middle; }
+      .refresh { display: inline-block; width: 20px; height: 20px; background: #39c; border-radius: 50%; vertical-align: middle; }
+      .btn { padding: 8px 16px; margin-right: 8px; }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <a href="#"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Ccircle cx='24' cy='24' r='22' fill='%23999'/%3E%3C/svg%3E" /></a>
+      <div class="title">Sample University · Examination Results</div>
+    </div>
+
+    <div class="wrap">
+      <div class="panel">
+        <div class="title" style="font-size: 18px">Result notifications</div>
+        <div class="exam" onclick="showForm('Dec 2025 / Jan 2026')"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 0L12 6L0 12z' fill='green'/%3E%3C/svg%3E" alt="arrow" /> December-2025/January-2026 Examination</div>
+        <div class="exam" onclick="showForm('Jun/Jul 2025')"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 0L12 6L0 12z' fill='green'/%3E%3C/svg%3E" alt="arrow" /> June/July-2025 Examination</div>
+        <div class="exam" onclick="showForm('Summer 2025')"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M0 0L12 6L0 12z' fill='green'/%3E%3C/svg%3E" alt="arrow" /> Summer Semester Examination-2025</div>
+      </div>
+
+      <div class="panel">
+        <div class="title" style="font-size: 18px" id="exam-name">Results: December-2025/January-2026</div>
+        <form onsubmit="event.preventDefault(); alert('Demo only: nothing is submitted');">
+          <div class="field">
+            <div class="hint">Enter USN</div>
+            <input type="text" name="lns" />
+          </div>
+          <div class="field">
+            <div class="hint">Enter Captcha Code</div>
+            <input type="text" name="captchacode" />
+            <svg class="captcha" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 48"><rect width="140" height="48" fill="#eee"/><text x="20" y="32" font-size="24" font-family="serif" fill="#333" transform="rotate(-4 70 24)">dBn9h</text></svg>
+            <a href="#" class="refresh"></a>
+          </div>
+          <button type="submit" class="btn">Submit</button>
+          <button type="reset" class="btn">Cancel</button>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      function showForm(name) {
+        document.getElementById("exam-name").textContent = "Results: " + name;
+      }
+    </script>
+  </body>
+</html>

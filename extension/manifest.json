@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Chashma",
+  "version": "0.1.0",
+  "description": "Spectacles for your screen reader: finds and repairs accessibility problems on web pages.",
+  "permissions": ["storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*", "file:///*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Chashma",
+    "default_popup": "popup.html"
+  }
+}

@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+extension/dist/
+
+# Test artefacts
+extension/scripts/.e2e-profile/
+extension/scripts/popup.png
+__pycache__/
+.pytest_cache/
+
+# Secrets: never commit API keys
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
