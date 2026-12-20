@@ -211,21 +211,32 @@
         <div class="wrap">
           <h2 id="install-heading">Install Chashma</h2>
           <p class="section-lead">
-            Chashma is not on the Chrome Web Store yet. Until then, install it in Chrome's developer mode in about a minute.
+            Chashma is not on the Chrome Web Store yet. Until then, install it in developer mode in about a minute. It works in
+            Google Chrome, Microsoft Edge and other Chromium browsers such as Brave and Opera.
           </p>
-          <!-- TODO before publishing: create a GitHub Release with the built extension as chashma-extension.zip -->
           <p class="actions">
             <a class="button primary" href="https://github.com/theSuper5/Chashma/releases/latest/download/chashma-extension.zip"
-              >Download Chashma for Chrome (zip)</a
+              >Download Chashma for Chrome and Edge (zip)</a
             >
           </p>
           <ol class="install-steps">
-            <li>Unzip the downloaded file. You get a folder named <code>chashma-extension</code>.</li>
-            <li>In Chrome, open <code>chrome://extensions</code>.</li>
-            <li>Turn on <strong>Developer mode</strong> (top right).</li>
-            <li>Choose <strong>Load unpacked</strong> and select the <code>chashma-extension</code> folder.</li>
+            <li>
+              Open your Downloads folder, right-click <code>chashma-extension.zip</code> and choose <strong>Extract All</strong>,
+              then <strong>Extract</strong>. You get a folder named <code>chashma-extension</code>. Keep this folder: the browser
+              loads Chashma from it.
+            </li>
+            <li>Open <code>chrome://extensions</code> in Chrome, or <code>edge://extensions</code> in Edge.</li>
+            <li>Turn on <strong>Developer mode</strong> (top right in Chrome, bottom left in Edge).</li>
+            <li>
+              Choose <strong>Load unpacked</strong> and select the <code>chashma-extension</code> folder: the one that contains
+              <code>manifest.json</code>.
+            </li>
             <li>A welcome page opens and explains the shortcuts. You're ready: open any website.</li>
           </ol>
+          <p>
+            If the browser says <em>Manifest file is missing or unreadable</em>, you picked a folder one level too high. Open it
+            and select the folder inside that contains <code>manifest.json</code>.
+          </p>
           <h3>Keyboard shortcuts</h3>
           <dl class="keys">
             <dt><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd></dt>
@@ -242,7 +253,7 @@
           <details>
             <summary>Does it work on every website?</summary>
             <p>
-              It works on any website you open in Chrome on a computer. How much it can fix depends on the page: rules handle most
+              It works on any website you open in Chrome or Edge on a computer. How much it can fix depends on the page: rules handle most
               labels and buttons, AI helps with icons and images, and some barriers, such as image-only captchas, need the website
               itself to change. Chashma never bypasses a captcha.
             </p>
@@ -260,7 +271,7 @@
           </details>
           <details>
             <summary>Does it work on phones?</summary>
-            <p>Not yet. Chrome on Android doesn't support extensions, so Chashma currently works on desktop Chrome.</p>
+            <p>Not yet. Chrome on Android doesn't support extensions, so Chashma currently works on desktop Chrome, Edge and other Chromium browsers.</p>
           </details>
           <details>
             <summary>Is Chashma free?</summary>
