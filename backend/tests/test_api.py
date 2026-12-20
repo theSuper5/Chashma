@@ -64,7 +64,9 @@ def test_review_verify_and_reject(client):
     assert client.post(f"/review/{b}", json={"decision": "reject"}).json()["status"] == "rejected"
     served = client.get("/fixes", params=PAGE).json()["fixes"]
     assert [f["id"] for f in served] == [a]
-    assert client.get("/stats").json()["by_status"] == {"verified": 1, "rejected": 1}
+    stats = client.get("/stats").json()
+    assert stats["by_status"] == {"verified": 1, "rejected": 1}
+    assert stats["by_source"] == {"rule": 2}
 
 
 def test_unsafe_attributes_are_rejected(client):

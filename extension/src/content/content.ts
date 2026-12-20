@@ -9,6 +9,8 @@
 //      re-scan to measure what is left
 //   7. announce the result to the screen reader            (../repair/announce.ts)
 //   -> send new fixes to the library, and the report to the background worker
+//   6. AI labelling for what the rules could not name      (../ai/*)  -- runs last, in the
+//      background, so the page is already usable while the AI answers
 //
 // Step 4 runs before step 3 on purpose: "problems found" always describes the page as the
 // website made it, whether or not the library already knew it.
@@ -18,7 +20,9 @@ import { runAxe } from "./detect";
 import { findFakeButtons } from "./customChecks";
 import { applyLibraryFixes, fetchLibrary, reportToLibrary, submitNewFixes } from "./library";
 import { FixApplier, runRepairs, announce, LIVE_REGION_SELECTOR } from "../repair";
+import { AiLabeller, aiEnabledByUser } from "../ai/labeller";
 import type {
+  AiStatus,
   Issue,
   LibraryStatus,
   PageReport,
@@ -77,6 +81,8 @@ async function main(): Promise<void> {
   busy = false;
 
   const fixes = applier.records();
+  const aiOn = await aiEnabledByUser();
+  const ai: AiStatus = { state: !aiOn ? "off" : lookup ? "on" : "unavailable", asked: 0, labelled: 0, cached: 0, skipped: 0 };
   report = {
     pagePattern,
     fingerprint: pageFingerprint,
@@ -86,6 +92,7 @@ async function main(): Promise<void> {
     fixes,
     fixesEnabled: true,
     library,
+    ai,
     createdAt: new Date().toISOString(),
   };
 
@@ -106,6 +113,23 @@ async function main(): Promise<void> {
     await sendReport();
   }
   watchForNewContent(pagePattern, pageFingerprint);
+
+  // AI labelling needs the library (that is where the AI key lives) and the user's consent.
+  if (ai.state === "on") startAi(pagePattern, pageFingerprint, ai);
+}
+
+function startAi(pattern: string, fp: string, ai: AiStatus): void {
+  const labeller = new AiLabeller(document, applier, { pattern, fingerprint: fp }, ai, async (applied) => {
+    if (!report) return;
+    announce(document, applied === 1 ? "Chashma: 1 more fix from an AI suggestion." : `Chashma: ${applied} more fixes from AI suggestions.`);
+    busy = true;
+    report.issuesAfter = await scan(); // keep the numbers honest
+    busy = false;
+    report.fixes = applier.records();
+    await sendReport();
+  });
+  labeller.start();
+  void sendReport(); // shows "asked" in the popup straight away
 }
 
 /** Repair content the page adds later. Re-scanning with axe is skipped here to stay fast. */
@@ -124,7 +148,7 @@ function watchForNewContent(pattern: string, fp: string): void {
       if (added > 0 && report) {
         report.fixes = applier.records();
         announce(document, added === 1 ? "Chashma: 1 more fix applied." : `Chashma: ${added} more fixes applied.`);
-        if (report.library.state === "connected") report.library.saved += await submitNewFixes(pattern, fp, report.fixes);
+        if (report?.library.state === "connected") report.library.saved += await submitNewFixes(pattern, fp, report.fixes);
         void sendReport();
       }
     }, 500);

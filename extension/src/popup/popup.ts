@@ -11,6 +11,7 @@ const FIX_NAMES: Record<FixRecord["type"], string> = {
   "decorative-image": "Decorative image hidden",
   landmark: "Page area marked",
   heading: "Heading marked",
+  "image-alt": "Image described",
 };
 
 let tabId: number | undefined;
@@ -30,7 +31,14 @@ function renderFixes(fixes: FixRecord[]): void {
   fixes.forEach((fix, index) => {
     if (fix.removed) return;
     const item = el("li");
-    const origin = fix.source === "library" ? `from library, ${fix.status ?? "suggested"}` : fix.method;
+    const percent = fix.confidence !== undefined ? `, ${Math.round(fix.confidence * 100)}%` : "";
+    const fromAi = fix.method.startsWith("ai-");
+    const origin =
+      fix.source === "ai"
+        ? `AI suggestion${percent}`
+        : fix.source === "library"
+          ? `from library${fromAi ? ", AI suggestion" : ""}, ${fix.status ?? "suggested"}`
+          : fix.method;
     item.append(el("strong", FIX_NAMES[fix.type]), document.createTextNode(`: ${fix.value} `), el("span", `(${origin})`, "hint"), document.createTextNode(" "));
     const button = el("button", "Report wrong", "small");
     button.type = "button";
@@ -41,6 +49,16 @@ function renderFixes(fixes: FixRecord[]): void {
     list.append(item);
   });
   byId("fixes").hidden = fixes.every((f) => f.removed);
+}
+
+function renderAi(report: PageReport): void {
+  const ai = report.ai;
+  const line = byId("ai");
+  if (ai.state === "off") line.textContent = "AI suggestions: switched off.";
+  else if (ai.state === "unavailable") line.textContent = "AI suggestions: unavailable (library offline or no AI key on the server).";
+  else if (ai.asked === 0) line.textContent = "AI suggestions: nothing needed on this page.";
+  else
+    line.textContent = `AI suggestions: ${ai.asked} elements needed one. ${ai.labelled} new, ${ai.cached} from the library, ${ai.skipped} left alone (AI not sure).`;
 }
 
 function renderLibrary(report: PageReport): void {
@@ -109,6 +127,7 @@ function render(report: PageReport | undefined): void {
   byId("toggle").textContent = report.fixesEnabled ? "Turn fixes off" : "Turn fixes on";
 
   renderLibrary(report);
+  renderAi(report);
   renderFixes(report.fixesEnabled ? report.fixes : []);
   renderIssues(left);
 
@@ -142,5 +161,15 @@ async function sendToPage(message: ToggleMessage | ReportFixMessage): Promise<vo
 }
 
 byId("toggle").addEventListener("click", () => sendToPage({ type: "chashma/toggle" }));
+
+// AI setting: stored in this browser only; applies from the next page load.
+const aiBox = byId("ai-enabled") as HTMLInputElement;
+chrome.storage.local.get("aiEnabled").then(({ aiEnabled }) => {
+  aiBox.checked = aiEnabled !== false;
+});
+aiBox.addEventListener("change", () => {
+  void chrome.storage.local.set({ aiEnabled: aiBox.checked });
+  byId("ai").textContent = aiBox.checked ? "AI suggestions switched on. Reload the page to use them." : "AI suggestions switched off from the next page load.";
+});
 
 load();

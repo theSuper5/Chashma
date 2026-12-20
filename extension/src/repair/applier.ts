@@ -64,6 +64,11 @@ export class FixApplier {
     return true;
   }
 
+  /** True if Chashma has already fixed this element. */
+  has(el: Element): boolean {
+    return this.fixed.has(el);
+  }
+
   /** Give an element an id (if it has none) so other elements can point at it. Not undone: harmless. */
   ensureId(el: Element): string {
     if (!el.id) el.id = `chashma-${++idCounter}`;

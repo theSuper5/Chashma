@@ -5,7 +5,7 @@ Pages we develop and demo on, so we don't depend on live government sites (which
 | File | What it is |
 | --- | --- |
 | `results-form.html` | Fictional exam-results portal with the same mistakes as real ones: unlabelled fields, clickable `div`s, unnamed icon links, an image-only captcha |
-| `gov-portal.html` | Fictional department home page with patterns from parivahan.gov.in: A-/A/A+ controls, icon search button, header block, hidden skip link, no main area, service cards with duplicate arrow links |
+| `gov-portal.html` | Fictional department home page with patterns from parivahan.gov.in: A-/A/A+ controls, icon search button, header block, hidden skip link, no main area, service cards with duplicate arrow links, and elements only AI can name (print icon, menu icon, badge image, icon button next to a filled-in field) |
 
 ## Adding a real portal
 

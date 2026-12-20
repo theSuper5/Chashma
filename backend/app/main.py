@@ -11,29 +11,50 @@ Endpoints
   GET  /review                       fixes waiting for a person to check (dashboard, Stage 5)
   POST /review/{id}                  verify or reject a fix
   GET  /stats                        counts, for the demo and slides
+  POST /label                        AI suggests a name for one unlabelled element (Stage 4)
+  GET  /ai                           is AI labelling on, and with which provider?
 """
+import base64
+import binascii
+import os
+import time
+from pathlib import Path
+from collections import deque
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import db
+from .ai import AiLabel, make_provider
 from .models import Fix, Page, now
-from .schemas import FixOut, Locator, LookupOut, ReviewDecision, ReviewFixOut, SubmitFixes, SubmitOut
+from .schemas import (
+    FixOut,
+    LabelOut,
+    LabelRequest,
+    Locator,
+    LookupOut,
+    ReviewDecision,
+    ReviewFixOut,
+    SubmitFixes,
+    SubmitOut,
+)
 
 SERVED_STATUSES = ("suggested", "verified")
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
+async def lifespan(app: FastAPI):
     db.Base.metadata.create_all(db.engine)  # creates the tables on first run
+    app.state.provider = make_provider()  # None = AI labelling off
+    app.state.ai_calls = deque()  # timestamps, for the rate limit
     yield
 
 
-app = FastAPI(title="Chashma fix library", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="Chashma fix library", version="0.4.0", lifespan=lifespan)
 
 # The extension calls us from its background worker (allowed by its host permission).
 # CORS is opened for the extension and local tools such as the Stage 5 dashboard.
@@ -182,11 +203,123 @@ def decide(fix_id: int, body: ReviewDecision, session: Session = Depends(get_ses
     return to_out(fix)
 
 
+# ---------- Stage 4: AI labelling ----------
+
+AI_CALLS_PER_MINUTE = 30  # protects your Gemini quota and costs
+MAX_IMAGE_BYTES = 300_000
+HIGH_CONFIDENCE = 0.75
+MIN_CONFIDENCE = 0.4
+
+
+@app.get("/ai")
+def ai_status(request: Request) -> dict:
+    provider = request.app.state.provider
+    return {"enabled": provider is not None, "provider": provider.name if provider else None}
+
+
+def attrs_for(fix_type: str, ai: AiLabel) -> tuple[dict[str, str], str, bool] | None:
+    """Turn the AI's answer into attributes. Returns (attrs, spoken value, keyboard) or None to leave it alone.
+
+    High confidence -> "Print (suggested)". Medium -> "possibly Print". Low -> nothing:
+    a wrong name misleads more than a missing one.
+    """
+    if ai.kind == "decorative":
+        if fix_type == "image-alt":
+            return {"alt": ""}, "(decorative image, skipped)", False
+        return None  # a clickable thing is never "just decoration"
+    if not ai.label or ai.confidence < MIN_CONFIDENCE:
+        return None
+    text = f"{ai.label} (suggested)" if ai.confidence >= HIGH_CONFIDENCE else f"possibly {ai.label}"
+    if fix_type == "image-alt":
+        return {"alt": text}, text, False
+    if fix_type == "fake-button":
+        return {"role": "button", "tabindex": "0", "aria-label": text}, text, True
+    return {"aria-label": text}, text, False
+
+
+@app.post("/label", response_model=LabelOut)
+def label(body: LabelRequest, request: Request, session: Session = Depends(get_session)) -> LabelOut:
+    page = session.scalar(select(Page).where(Page.pattern == body.pattern, Page.fingerprint == body.fingerprint))
+    if not page:
+        page = Page(pattern=body.pattern, fingerprint=body.fingerprint)
+        session.add(page)
+        session.flush()
+
+    # 1. Already known? Then no AI call: this is what makes the library save money.
+    key = locator_key(body.locator)
+    existing = session.scalar(select(Fix).where(Fix.page_id == page.id, Fix.fix_type == body.type, Fix.locator_key == key))
+    if existing:
+        session.commit()
+        if existing.status in SERVED_STATUSES:
+            existing.sightings += 1
+            session.commit()
+            return LabelOut(fix=to_out(existing), cached=True)
+        return LabelOut(fix=None, cached=True, reason=f"previously {existing.status}")
+
+    provider = request.app.state.provider
+    if provider is None:
+        session.commit()
+        raise HTTPException(503, "AI labelling is off (no GEMINI_API_KEY in backend/.env)")
+
+    # 2. Check the image: small PNG only.
+    try:
+        image = base64.b64decode(body.image, validate=True)
+    except (binascii.Error, ValueError):
+        raise HTTPException(422, "image is not valid base64")
+    if len(image) > MAX_IMAGE_BYTES or not image.startswith(b"\x89PNG"):
+        raise HTTPException(422, "image must be a PNG under 300 KB")
+
+    # Optional, for demos and privacy checks: keep a copy of exactly what the AI receives.
+    crops_dir = os.environ.get("SAVE_AI_CROPS", "").strip()
+    if crops_dir:
+        Path(crops_dir).mkdir(parents=True, exist_ok=True)
+        (Path(crops_dir) / f"{int(time.time() * 1000)}-{body.type}.png").write_bytes(image)
+
+    # 3. Rate limit.
+    calls: deque = request.app.state.ai_calls
+    t = time.monotonic()
+    while calls and t - calls[0] > 60:
+        calls.popleft()
+    if len(calls) >= AI_CALLS_PER_MINUTE:
+        raise HTTPException(429, "too many AI requests, try again in a minute")
+    calls.append(t)
+
+    # 4. Ask the AI.
+    try:
+        ai = provider.label(image, body.context)
+    except Exception as exc:  # network error, quota, bad answer
+        raise HTTPException(502, f"AI request failed: {type(exc).__name__}")
+
+    decided = attrs_for(body.type, ai)
+    if decided is None:
+        session.commit()
+        return LabelOut(fix=None, reason=f"not confident ({ai.kind}, {ai.confidence:.2f})")
+    attrs, value, keyboard = decided
+
+    fix = Fix(
+        page_id=page.id,
+        fix_type=body.type,
+        locator_key=key,
+        locator=body.locator.model_dump(),
+        attrs=attrs,
+        keyboard=int(keyboard),
+        value=value[:200],
+        method=f"ai-{provider.name}",
+        source="ai",
+        confidence=ai.confidence,
+    )
+    session.add(fix)
+    session.commit()
+    return LabelOut(fix=to_out(fix))
+
+
 @app.get("/stats")
 def stats(session: Session = Depends(get_session)) -> dict:
     by_status = dict(session.execute(select(Fix.status, func.count(Fix.id)).group_by(Fix.status)).all())
+    by_source = dict(session.execute(select(Fix.source, func.count(Fix.id)).group_by(Fix.source)).all())
     return {
         "pages": session.scalar(select(func.count(Page.id))) or 0,
         "fixes": sum(by_status.values()),
         "by_status": by_status,
+        "by_source": by_source,
     }

@@ -5,6 +5,7 @@ extension/dist/
 # Backend: local database and virtual environment
 backend/chashma.db
 backend/.venv/
+backend/ai-crops/
 .venv/
 
 # Test artefacts

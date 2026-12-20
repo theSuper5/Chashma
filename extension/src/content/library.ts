@@ -49,6 +49,8 @@ function siteFixedItself(fix: LibraryFix, el: Element): boolean {
       return el.hasAttribute("role") || el.matches("main, header, nav, footer, h1, h2, h3, h4, h5, h6");
     case "decorative-image":
       return el.getAttribute("alt") === "";
+    case "image-alt":
+      return el.hasAttribute("alt");
   }
 }
 
@@ -70,7 +72,7 @@ export function applyLibraryFixes(doc: Document, applier: FixApplier, fixes: Lib
     const ok = applier.apply(
       el,
       attrs,
-      { type: fix.type, value: fix.value, method: fix.method, source: "library", serverId: fix.id, status: fix.status },
+      { type: fix.type, value: fix.value, method: fix.method, source: "library", serverId: fix.id, status: fix.status, confidence: fix.confidence },
       fix.keyboard && attrs.role === "button",
     );
     if (ok) applied++;

@@ -11,7 +11,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-FixType = Literal["label", "fake-button", "link-name", "decorative-image", "landmark", "heading"]
+FixType = Literal["label", "fake-button", "link-name", "decorative-image", "landmark", "heading", "image-alt"]
 Source = Literal["rule", "ai", "human"]
 Status = Literal["suggested", "verified", "reported", "rejected"]
 
@@ -121,3 +121,44 @@ class ReviewFixOut(FixOut):
 
 class ReviewDecision(BaseModel):
     decision: Literal["verify", "reject"]
+
+
+# ---------- Stage 4: AI labelling ----------
+
+
+class LabelContext(BaseModel):
+    """A little information about the element, to help the AI. Never includes typed values."""
+
+    tag: str = Field(max_length=20)
+    role: str | None = Field(default=None, max_length=30)
+    classes: str = Field(default="", max_length=200)
+    nearby_text: str = Field(default="", max_length=200)
+    href_path: str = Field(default="", max_length=200)  # link target without query string
+    src_file: str = Field(default="", max_length=100)  # image file name without query string
+    page_title: str = Field(default="", max_length=120)
+
+    def as_text(self) -> str:
+        lines = [f"element: {self.tag}" + (f" (role {self.role})" if self.role else "")]
+        for label, value in (
+            ("class names", self.classes),
+            ("text near it", self.nearby_text),
+            ("link goes to", self.href_path),
+            ("image file", self.src_file),
+            ("page title", self.page_title),
+        ):
+            if value:
+                lines.append(f"{label}: {value}")
+        return "\n".join(lines)
+
+
+class LabelRequest(PageRef):
+    type: Literal["link-name", "fake-button", "image-alt"]
+    locator: Locator
+    image: str = Field(max_length=400_000)  # base64 PNG of the cropped element
+    context: LabelContext
+
+
+class LabelOut(BaseModel):
+    fix: FixOut | None  # None = no confident label; Chashma leaves the element alone
+    cached: bool = False  # True = answered from the library, no AI call made
+    reason: str | None = None

@@ -21,7 +21,7 @@ export interface Issue {
 import type { Locator } from "./locator";
 
 /** The kinds of repair Chashma makes. */
-export type FixType = "label" | "fake-button" | "link-name" | "decorative-image" | "landmark" | "heading";
+export type FixType = "label" | "fake-button" | "link-name" | "decorative-image" | "landmark" | "heading" | "image-alt";
 
 /** One repair Chashma made on the page. */
 export interface FixRecord {
@@ -46,6 +46,8 @@ export interface FixRecord {
   status?: string;
   /** True after the user reported it as wrong (it is then switched off) */
   removed?: boolean;
+  /** AI confidence, 0 to 1 (AI fixes only) */
+  confidence?: number;
 }
 
 /** What happened with the shared fix library on this page. */
@@ -59,6 +61,20 @@ export interface LibraryStatus {
   notFound: number;
   /** Fixes saved for an older layout of this page (not used) */
   stale: number;
+}
+
+/** What happened with AI labelling on this page (Stage 4). */
+export interface AiStatus {
+  /** on = working; off = switched off by the user; unavailable = library offline or no AI key on the server */
+  state: "on" | "off" | "unavailable";
+  /** Elements Chashma asked about (rules could not name them) */
+  asked: number;
+  /** New AI suggestions applied */
+  labelled: number;
+  /** Answered from the library without an AI call */
+  cached: number;
+  /** AI was not confident, so the element was left alone */
+  skipped: number;
 }
 
 /** Everything Chashma learned about one page load. */
@@ -79,6 +95,8 @@ export interface PageReport {
   fixesEnabled: boolean;
   /** Shared fix library result */
   library: LibraryStatus;
+  /** AI labelling result (Stage 4) */
+  ai: AiStatus;
   /** ISO timestamp */
   createdAt: string;
 }
@@ -113,13 +131,29 @@ export interface LibraryFix {
   method: string;
   source: "rule" | "ai" | "human";
   status: string;
+  confidence: number;
   locator: Locator;
   attrs: Record<string, string>;
   keyboard: boolean;
 }
 
 /** Page -> background: talk to the library (the background worker does the network calls). */
+/** One element to label with AI: where it is on screen, what to black out, and what to ask. */
+export interface AiItem {
+  rect: { x: number; y: number; width: number; height: number };
+  masks: Array<{ x: number; y: number; width: number; height: number }>;
+  request: { type: "link-name" | "fake-button" | "image-alt"; locator: unknown; context: unknown };
+}
+
+export interface AiResult {
+  fix: LibraryFix | null;
+  cached?: boolean;
+  reason?: string | null;
+  error?: string;
+}
+
 export type LibraryRequest =
   | { type: "chashma/lib-get"; pattern: string; fingerprint: string }
+  | { type: "chashma/ai-label"; pattern: string; fingerprint: string; dpr: number; items: AiItem[] }
   | { type: "chashma/lib-submit"; pattern: string; fingerprint: string; fixes: unknown[] }
   | { type: "chashma/lib-report"; id: number };

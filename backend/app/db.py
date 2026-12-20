@@ -7,8 +7,12 @@ needs nothing but Python. Set DATABASE_URL to use PostgreSQL instead, e.g.
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
+# Settings come from backend/.env (if present), then the real environment.
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 DEFAULT_SQLITE = f"sqlite:///{Path(__file__).resolve().parent.parent / 'chashma.db'}"
 DATABASE_URL = os.environ.get("DATABASE_URL", DEFAULT_SQLITE)

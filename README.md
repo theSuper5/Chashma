@@ -11,20 +11,21 @@ Built by team **theSuper5** for INCEPTRIX 3.0.
 3. Apply known fixes from the shared fix library
 4. Detect issues with axe-core and our own checks
 5. Rule-based repairs, no AI
-6. AI labelling for leftovers, with privacy masking *(Stage 4)*
+6. AI labelling for leftovers, with privacy masking
 7. Announce the result to the screen reader
 
 Department reports, the review dashboard and the PDF/OCR feature come in Stage 5 and later.
 
-## Current status: Stage 3 (detect + rule-based repair + shared fix library)
+## Current status: Stage 4 (detect + rule-based repair + shared fix library + AI labelling)
 
-The extension scans every page, repairs what it can with clear rules (field labels, clickable boxes, icon links, skip links, decorative images, main/search/banner areas), announces the fixes to the screen reader, and shows before/after numbers. **Alt + Shift + U** switches all fixes off and on; **Alt + Shift + R** reports a wrong fix. Fixes are saved in a shared library (FastAPI backend) and reused by the next visitor; without the backend, Chashma works on its own. No AI yet.
+The extension scans every page, repairs what it can with clear rules (field labels, clickable boxes, icon links, skip links, decorative images, main/search/banner areas), announces the fixes to the screen reader, and shows before/after numbers. **Alt + Shift + U** switches all fixes off and on; **Alt + Shift + R** reports a wrong fix. Fixes are saved in a shared library (FastAPI backend) and reused by the next visitor; without the backend, Chashma works on its own. Icons and images no rule can name get a suggested name from Google Gemini, via the backend; each element is asked about once, with form fields blacked out.
 
 - [docs/stage-1.md](docs/stage-1.md): detection
 - [docs/stage-2.md](docs/stage-2.md): repairs
 - [docs/stage-2.1.md](docs/stage-2.1.md): fixes after the first real-portal test (Parivahan)
 - [docs/stage-2.2.md](docs/stage-2.2.md): fixes after the Parivahan home page test
 - [docs/stage-3.md](docs/stage-3.md): the shared fix library
+- [docs/stage-4.md](docs/stage-4.md): AI labelling
 - [backend/README.md](backend/README.md): running the backend
 
 ## Repository layout
@@ -73,8 +74,9 @@ Details, including how to test with NVDA, are in the `docs/` folder.
 - [axe-core](https://github.com/dequelabs/axe-core) by Deque Systems (MPL-2.0): accessibility rule engine
 - [esbuild](https://esbuild.github.io), [TypeScript](https://www.typescriptlang.org), [Vitest](https://vitest.dev), [Playwright](https://playwright.dev): build and test tools
 - [FastAPI](https://fastapi.tiangolo.com), [SQLAlchemy](https://www.sqlalchemy.org), [Pydantic](https://docs.pydantic.dev), [Uvicorn](https://www.uvicorn.org): backend
+- [Google Gemini API](https://ai.google.dev): AI labelling
 - Later stages: pdf.js, Tesseract OCR
 
 ## Use of AI tools
 
-In line with the INCEPTRIX guidelines on responsible AI use: the initial project structure and the Stage 1 to 3 code were drafted with the help of an AI assistant (Claude). Each team member owns one module, reviews and modifies it, tests it on real portals, and documents it in `docs/`. Further AI-assisted work (for example GitHub Copilot) is noted in each stage's doc.
+In line with the INCEPTRIX guidelines on responsible AI use: the initial project structure and the Stage 1 to 4 code were drafted with the help of an AI assistant (Claude). Each team member owns one module, reviews and modifies it, tests it on real portals, and documents it in `docs/`. Further AI-assisted work (for example GitHub Copilot) is noted in each stage's doc.

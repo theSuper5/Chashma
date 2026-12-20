@@ -20,6 +20,8 @@ uvicorn app.main:app --reload
 - On macOS/Linux, use `source .venv/bin/activate` instead.
 - Next time, only the last two lines are needed (activate, then `uvicorn ...`).
 
+Optional, for AI suggestions (Stage 4): copy `.env.example` to `.env` and add your Gemini key (see `docs/stage-4.md`). Never commit `.env`.
+
 The server runs at **http://localhost:8000**. Open **http://localhost:8000/docs** for an interactive page where you can try every endpoint.
 
 Data is stored in `backend/chashma.db` (one SQLite file, not committed to git). Delete it to start with an empty library.
@@ -30,7 +32,7 @@ Data is stored in `backend/chashma.db` (one SQLite file, not committed to git). 
 python -m pytest
 ```
 
-9 tests: saving and serving fixes, duplicates, layout changes, reports, review, and rejecting unsafe attributes or typed values.
+21 tests: saving and serving fixes, duplicates, layout changes, reports, review, rejecting unsafe attributes or typed values, and AI labelling with fake providers (no key or network needed).
 
 ## Optional: PostgreSQL with Docker
 
@@ -56,6 +58,8 @@ uvicorn app.main:app --reload
 | `GET /review` | Fixes waiting for a person to check (for the Stage 5 dashboard) |
 | `POST /review/{id}` | `{"decision": "verify"}` or `{"decision": "reject"}` |
 | `GET /stats` | Counts for demos and slides |
+| `POST /label` | AI suggests a name for one element (from the library if already known) |
+| `GET /ai` | Is AI labelling on, and with which provider? |
 
 ## Files
 
@@ -64,6 +68,7 @@ uvicorn app.main:app --reload
 | `app/main.py` | The API endpoints |
 | `app/models.py` | Database tables: `pages` and `fixes` |
 | `app/schemas.py` | Request/response shapes and the safety checks |
-| `app/db.py` | Database connection (SQLite by default, PostgreSQL via `DATABASE_URL`) |
+| `app/db.py` | Database connection (SQLite by default, PostgreSQL via `DATABASE_URL`); loads `.env` |
+| `app/ai.py` | AI providers: Gemini, mock (tests), off; the prompt; reading the AI's answer |
 | `tests/` | Automatic tests (each test gets a fresh temporary database) |
 | `Dockerfile`, `docker-compose.yml` | Optional: run with PostgreSQL in Docker |

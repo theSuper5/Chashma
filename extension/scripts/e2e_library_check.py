@@ -57,7 +57,7 @@ async def visit(p, name):
     )
     page = await ctx.new_page()
     await page.goto(f"http://127.0.0.1:{PORT}/{PAGE}")
-    await page.wait_for_timeout(4500)
+    await page.wait_for_timeout(int(os.environ.get('WAIT_MS', '4500')))
     sw = ctx.service_workers[0] if ctx.service_workers else await ctx.wait_for_event("serviceworker")
     data = await sw.evaluate("chrome.storage.session.get(null)")
     key = list(data.keys())[0]
@@ -68,6 +68,10 @@ async def visit(p, name):
         sources[f["source"]] = sources.get(f["source"], 0) + 1
     print(f"Visitor {name}: {len(report['issues'])} -> {len(report['issuesAfter'])} problems, "
           f"{len(report['fixes'])} fixes {sources}; library {lib}")
+    print(f"   AI: {report.get('ai')}")
+    for f in report["fixes"]:
+        if f["source"] == "ai" or f["method"].startswith("ai-"):
+            print(f"   AI fix: {f['type']:12} {f['value']!r} ({f['source']}, {f.get('confidence')})")
     return ctx, page, sw, key, report
 
 
