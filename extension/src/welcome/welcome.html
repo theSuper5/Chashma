@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Welcome to Chashma</title>
+    <link rel="stylesheet" href="welcome.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to main content</a>
+    <header class="top">
+      <div class="wrap brand">
+        <img src="icons/icon-48.png" alt="" width="40" height="40" />
+        <p class="name">Chashma</p>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <h1>Welcome to Chashma</h1>
+      <p class="lead">
+        Chashma is spectacles for your screen reader. It quietly repairs web pages so your screen reader can read buttons, links,
+        form fields and images that the website forgot to label. You don't need to learn anything new: keep using NVDA, JAWS or
+        ChromeVox as you always do.
+      </p>
+      <p id="status" role="status" class="status">Chashma is installed and working on every page you open.</p>
+
+      <section aria-labelledby="what-heading">
+        <h2 id="what-heading">What you will hear</h2>
+        <ul>
+          <li>When a page opens, a short message such as <q>Chashma: 12 fixes applied.</q></li>
+          <li>Form fields with their labels, for example <q>Enter USN, edit</q> instead of <q>edit, blank</q>.</li>
+          <li>Clickable boxes as real buttons you can reach with Tab and open with Enter.</li>
+          <li>Icon links with names, for example <q>Home, link</q> instead of just <q>link</q>.</li>
+          <li>
+            Names suggested by AI marked as guesses: <q>Print (suggested)</q> when the AI is fairly sure,
+            <q>possibly Print</q> when it is less sure.
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="keys-heading">
+        <h2 id="keys-heading">Keyboard shortcuts</h2>
+        <table>
+          <caption class="visually-hidden">Chashma keyboard shortcuts</caption>
+          <thead>
+            <tr>
+              <th scope="col">Press</th>
+              <th scope="col">What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd></th>
+              <td>Switch all of Chashma's fixes off, or back on, for the current page. Use it if a page ever behaves strangely.</td>
+            </tr>
+            <tr>
+              <th scope="row"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd></th>
+              <td>
+                Report the fix on the element you are on as wrong. Chashma removes it straight away and stops sharing it with other people.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note">You can change these keys at <code>chrome://extensions/shortcuts</code>.</p>
+      </section>
+
+      <section aria-labelledby="how-heading">
+        <h2 id="how-heading">How it works</h2>
+        <ol>
+          <li>Chashma waits for the page to finish loading.</li>
+          <li>It checks the page for problems that block screen readers, using the open-source axe-core checker.</li>
+          <li>It reuses fixes that other users' browsers already found for the same page, from the shared fix library.</li>
+          <li>It repairs what is left with clear rules, for example linking a field to the text written next to it.</li>
+          <li>For icons and images no rule can name, it can ask an AI for a suggestion. You can turn this off below.</li>
+        </ol>
+        <p>
+          Chashma only adds labels and roles that screen readers read. It never changes text, links or what you type, never submits
+          a form and never clicks anything by itself.
+        </p>
+      </section>
+
+      <section aria-labelledby="ai-heading">
+        <h2 id="ai-heading">AI suggestions</h2>
+        <p>
+          For an icon or image with no name, Chashma can send a tiny picture of just that one element to its fix library, which asks
+          Google's Gemini AI to suggest a name. Any form fields near the element are blacked out first, so what you type is never
+          sent. Each element is asked about only once; after that, everyone gets the saved answer.
+        </p>
+        <p>
+          <label class="setting"><input type="checkbox" id="ai-enabled" /> Use AI suggestions for icons and images with no name</label>
+        </p>
+        <p id="ai-saved" role="status" class="note"></p>
+      </section>
+
+      <section aria-labelledby="privacy-heading">
+        <h2 id="privacy-heading">Your privacy</h2>
+        <ul>
+          <li>No account, no sign-in, no tracking.</li>
+          <li>What you type into websites is never read or sent anywhere.</li>
+          <li>
+            The fix library only receives the page's address with personal parts removed (no query strings, no ids such as your
+            USN), a fingerprint of the page layout, and the fixes themselves.
+          </li>
+          <li>Reports of wrong fixes are anonymous.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="library-heading">
+        <h2 id="library-heading">Fix library connection</h2>
+        <p id="library-status" role="status">Checking the fix library…</p>
+        <p class="note">
+          Without the library, Chashma still repairs pages on its own; it just can't share fixes or use AI suggestions.
+        </p>
+      </section>
+
+      <section aria-labelledby="start-heading">
+        <h2 id="start-heading">Try it now</h2>
+        <p>
+          Open any website you use, for example your exam results or scholarship portal, and listen for Chashma's message. Click the
+          Chashma icon in the toolbar at any time to see what it fixed on the page you are on.
+        </p>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <p>Chashma is built by team theSuper5 for INCEPTRIX 3.0. It uses axe-core by Deque Systems and Google Gemini.</p>
+    </footer>
+    <script src="welcome.js"></script>
+  </body>
+</html>

@@ -1,0 +1,159 @@
+:root {
+  --ink: #16181d;
+  --muted: #4a4f59;
+  --bg: #ffffff;
+  --soft: #f3f6fa;
+  --brand: #1a4fa0;
+  --line: #d6dbe3;
+  --focus: #b45309;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font: 18px/1.6 system-ui, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  background: var(--ink);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  z-index: 10;
+}
+.skip:focus {
+  left: 8px;
+}
+.top {
+  border-bottom: 1px solid var(--line);
+  background: var(--soft);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+h1 {
+  font-size: 36px;
+  line-height: 1.2;
+  margin: 32px 0 12px;
+}
+h2 {
+  font-size: 24px;
+  margin: 36px 0 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.lead {
+  font-size: 20px;
+}
+.status {
+  background: #e7f4ea;
+  border-left: 4px solid #1e7b34;
+  padding: 10px 14px;
+  border-radius: 6px;
+}
+li {
+  margin: 6px 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+thead th {
+  background: var(--soft);
+}
+tbody th {
+  white-space: nowrap;
+  font-weight: 600;
+}
+kbd {
+  font: 600 15px/1 ui-monospace, Consolas, monospace;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: #fff;
+}
+code {
+  font-size: 15px;
+}
+.note {
+  color: var(--muted);
+  font-size: 16px;
+}
+.setting {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 600;
+}
+.setting input {
+  width: 22px;
+  height: 22px;
+}
+.foot {
+  margin-top: 48px;
+  padding-top: 16px;
+  padding-bottom: 32px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 15px;
+}
+a {
+  color: var(--brand);
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #eef1f5;
+    --muted: #b7bfcc;
+    --bg: #14161a;
+    --soft: #1d2127;
+    --brand: #8fb6ff;
+    --line: #333a44;
+    --focus: #f5a623;
+  }
+  .status {
+    background: #173322;
+    border-left-color: #5cc07a;
+  }
+  kbd {
+    background: #1d2127;
+  }
+}

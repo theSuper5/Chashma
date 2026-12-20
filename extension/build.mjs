@@ -12,12 +12,16 @@ mkdirSync("dist", { recursive: true });
 cpSync("manifest.json", "dist/manifest.json");
 cpSync("src/popup/popup.html", "dist/popup.html");
 cpSync("src/popup/popup.css", "dist/popup.css");
+cpSync("src/welcome/welcome.html", "dist/welcome.html");
+cpSync("src/welcome/welcome.css", "dist/welcome.css");
+cpSync("icons", "dist/icons", { recursive: true });
 
 const options = {
   entryPoints: {
     content: "src/content/content.ts",
     background: "src/background/background.ts",
     popup: "src/popup/popup.ts",
+    welcome: "src/welcome/welcome.ts",
   },
   bundle: true, // pulls axe-core into content.js so the page needs nothing extra
   outdir: "dist",

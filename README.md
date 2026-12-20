@@ -26,6 +26,8 @@ The extension scans every page, repairs what it can with clear rules (field labe
 - [docs/stage-2.2.md](docs/stage-2.2.md): fixes after the Parivahan home page test
 - [docs/stage-3.md](docs/stage-3.md): the shared fix library
 - [docs/stage-4.md](docs/stage-4.md): AI labelling
+- [docs/release.md](docs/release.md): packaging the extension for download
+- [website/README.md](website/README.md): the landing page
 - [backend/README.md](backend/README.md): running the backend
 
 ## Repository layout
@@ -35,6 +37,7 @@ extension/    Chrome extension (TypeScript, Manifest V3)
 backend/      FastAPI fix library (SQLite by default, PostgreSQL optional)
 dashboard/    Review dashboard (Stage 5)
 test-pages/   Pages we test on, including deliberately broken ones
+website/      Landing page (static HTML/CSS)
 docs/         How each stage works, metrics, slides
 ```
 

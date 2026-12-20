@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chashma: spectacles for your screen reader</title>
+    <meta
+      name="description"
+      content="Chashma is a free Chrome extension that repairs inaccessible websites for blind and low-vision people who use screen readers. Built for Indian government, exam and banking portals."
+    />
+    <link rel="icon" href="assets/favicon-32.png" sizes="32x32" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="logo" href="#top">
+          <img src="assets/icon-512.png" alt="" width="36" height="36" />
+          <span>Chashma</span>
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="#how">How it works</a></li>
+            <li><a href="#results">Results</a></li>
+            <li><a href="#privacy">Privacy</a></li>
+            <li><a href="#install" class="nav-cta">Install</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="hero-heading">
+        <div class="wrap hero-grid">
+          <div>
+            <p class="eyebrow">Free Chrome extension · works with NVDA, JAWS and ChromeVox</p>
+            <h1 id="hero-heading">Spectacles for your screen reader</h1>
+            <p class="lead">
+              Chashma repairs web pages so screen readers can read the buttons, links, form fields and images that websites forgot
+              to label. Blind students can check results, apply for scholarships and fill government forms on their own, without
+              handing their Aadhaar, bank details or passwords to someone else.
+            </p>
+            <p class="actions">
+              <a class="button primary" href="#install">Install Chashma</a>
+              <a class="button" href="#how">See how it works</a>
+            </p>
+          </div>
+          <figure class="listen" aria-labelledby="listen-caption">
+            <figcaption id="listen-caption">What NVDA says on an exam results form</figcaption>
+            <div class="listen-row">
+              <p class="tag before">Without Chashma</p>
+              <p class="quote">“edit, blank… edit, blank… link”</p>
+            </div>
+            <div class="listen-row">
+              <p class="tag after">With Chashma</p>
+              <p class="quote">“Enter USN, edit… Enter Captcha Code, edit… Refresh, link”</p>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="problem-heading">
+        <div class="wrap">
+          <h2 id="problem-heading">The problem</h2>
+          <div class="two-col">
+            <p>
+              A screen reader can only read what a web page tells it. When a site leaves a form field without a label or a button
+              without a name, the screen reader honestly says <q>edit, blank</q> or <q>button</q>, and the user is stuck. They
+              have to ask a sighted person for help, and share their personal details to get it.
+            </p>
+            <p>
+              These mistakes are everywhere. WebAIM's 2026 scan of the top one million home pages found errors on 95.9% of them,
+              with missing image descriptions, unlabelled form fields and empty links or buttons among the most common
+              (<a href="https://webaim.org/projects/million/">WebAIM Million</a>). Waiting for every website to be fixed could take
+              years. Chashma fixes the page on the user's side, today.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="how" aria-labelledby="how-heading">
+        <div class="wrap">
+          <h2 id="how-heading">How it works</h2>
+          <p class="section-lead">Every time a page opens, Chashma runs five steps in about half a second.</p>
+          <ol class="steps">
+            <li>
+              <h3>Wait and identify</h3>
+              <p>Waits for the page to finish loading, then identifies it by a privacy-safe address pattern and a fingerprint of its layout.</p>
+            </li>
+            <li>
+              <h3>Find the problems</h3>
+              <p>Checks the page with the open-source axe-core engine, plus its own check for clickable boxes keyboard users can't reach.</p>
+            </li>
+            <li>
+              <h3>Reuse shared fixes</h3>
+              <p>Asks the shared fix library whether other users' browsers already fixed this page, and applies those fixes first.</p>
+            </li>
+            <li>
+              <h3>Repair with clear rules</h3>
+              <p>Links fields to the text beside them, turns clickable boxes into real buttons, names icon links from clues on the page, and marks the main areas.</p>
+            </li>
+            <li>
+              <h3>Ask AI only for the rest</h3>
+              <p>For icons and images no rule can name, Google's Gemini suggests a name from a tiny screenshot of that one element. NVDA reads it as <q>Print (suggested)</q>.</p>
+            </li>
+          </ol>
+          <p class="note">
+            Chashma only adds labels and roles. It never changes text, links or what you type, never submits a form and never clicks
+            anything by itself. <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd> switches every fix off instantly.
+          </p>
+        </div>
+      </section>
+
+      <section id="results" class="band" aria-labelledby="results-heading">
+        <div class="wrap">
+          <h2 id="results-heading">Results so far</h2>
+          <p class="section-lead">Tested on parivahan.gov.in in December 2026 (rules only, no AI), and on our own test portals.</p>
+          <ul class="stats">
+            <li>
+              <p class="big">51 → 11</p>
+              <p>problems on the Parivahan home page, after 11 fixes</p>
+            </li>
+            <li>
+              <p class="big">19 → 4</p>
+              <p>problems on its Screen Reader Access page, all 7 fixes correct</p>
+            </li>
+            <li>
+              <p class="big">13 of 13</p>
+              <p>fixes reused from the shared library by the next visitor on our test portal, with no AI calls</p>
+            </li>
+          </ul>
+          <p class="note">
+            One fix can solve many problems at once: marking a page's main area, for example, clears every “content outside page
+            sections” warning in it.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="hear-heading">
+        <div class="wrap">
+          <h2 id="hear-heading">What changes for a screen reader user</h2>
+          <div class="table-wrap">
+            <table>
+              <caption class="visually-hidden">What NVDA says before and after Chashma</caption>
+              <thead>
+                <tr>
+                  <th scope="col">On the page</th>
+                  <th scope="col">Before</th>
+                  <th scope="col">With Chashma</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Roll number box</th>
+                  <td>“edit, blank”</td>
+                  <td>“Enter USN, edit”</td>
+                </tr>
+                <tr>
+                  <th scope="row">List of exams</th>
+                  <td>Skipped by Tab; not in the links list</td>
+                  <td>“June/July-2025 Examination, button”, opens with Enter</td>
+                </tr>
+                <tr>
+                  <th scope="row">Text size controls</th>
+                  <td>“A minus”</td>
+                  <td>“Font Size Decrease, button”</td>
+                </tr>
+                <tr>
+                  <th scope="row">Logo link</th>
+                  <td>“link, graphic”</td>
+                  <td>“Home, link”</td>
+                </tr>
+                <tr>
+                  <th scope="row">Print icon with no clue</th>
+                  <td>“link”</td>
+                  <td>“Print (suggested), link”</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="privacy" class="band" aria-labelledby="privacy-heading">
+        <div class="wrap">
+          <h2 id="privacy-heading">Privacy and safety</h2>
+          <ul class="cards">
+            <li>
+              <h3>Nothing you type leaves your browser</h3>
+              <p>Form values are never read or sent. Before an AI screenshot, every form field near the element is painted black.</p>
+            </li>
+            <li>
+              <h3>No accounts, no tracking</h3>
+              <p>The fix library gets the page address with personal parts removed, a layout fingerprint and the fixes. Reports are anonymous.</p>
+            </li>
+            <li>
+              <h3>Fixes can't carry code</h3>
+              <p>A shared fix can only set five accessibility attributes, checked by the server and again by the extension. No scripts, links or styles.</p>
+            </li>
+            <li>
+              <h3>AI answers are marked as guesses</h3>
+              <p>“(suggested)” or “possibly”. Unsure answers are thrown away. Report a wrong one with <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd>.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="install" aria-labelledby="install-heading">
+        <div class="wrap">
+          <h2 id="install-heading">Install Chashma</h2>
+          <p class="section-lead">
+            Chashma is not on the Chrome Web Store yet. Until then, install it in Chrome's developer mode in about a minute.
+          </p>
+          <!-- TODO before publishing: create a GitHub Release with the built extension as chashma-extension.zip -->
+          <p class="actions">
+            <a class="button primary" href="https://github.com/theSuper5/Chashma/releases/latest/download/chashma-extension.zip"
+              >Download Chashma for Chrome (zip)</a
+            >
+          </p>
+          <ol class="install-steps">
+            <li>Unzip the downloaded file. You get a folder named <code>chashma-extension</code>.</li>
+            <li>In Chrome, open <code>chrome://extensions</code>.</li>
+            <li>Turn on <strong>Developer mode</strong> (top right).</li>
+            <li>Choose <strong>Load unpacked</strong> and select the <code>chashma-extension</code> folder.</li>
+            <li>A welcome page opens and explains the shortcuts. You're ready: open any website.</li>
+          </ol>
+          <h3>Keyboard shortcuts</h3>
+          <dl class="keys">
+            <dt><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd></dt>
+            <dd>Switch all fixes off or on for the current page</dd>
+            <dt><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd></dt>
+            <dd>Report the fix on the focused element as wrong</dd>
+          </dl>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="faq-heading">
+        <div class="wrap">
+          <h2 id="faq-heading">Questions</h2>
+          <details>
+            <summary>Does it work on every website?</summary>
+            <p>
+              It works on any website you open in Chrome on a computer. How much it can fix depends on the page: rules handle most
+              labels and buttons, AI helps with icons and images, and some barriers, such as image-only captchas, need the website
+              itself to change. Chashma never bypasses a captcha.
+            </p>
+          </details>
+          <details>
+            <summary>Do I need to change how I use my screen reader?</summary>
+            <p>No. Keep using NVDA, JAWS or ChromeVox exactly as you do now. Chashma works underneath it.</p>
+          </details>
+          <details>
+            <summary>What if a fix is wrong?</summary>
+            <p>
+              Press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> on that element. Chashma removes the fix immediately and stops
+              sharing it with others until a person reviews it. <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd> switches all fixes off.
+            </p>
+          </details>
+          <details>
+            <summary>Does it work on phones?</summary>
+            <p>Not yet. Chrome on Android doesn't support extensions, so Chashma currently works on desktop Chrome.</p>
+          </details>
+          <details>
+            <summary>Is Chashma free?</summary>
+            <p>Yes, and its code is on GitHub.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          Chashma is built by team theSuper5 for INCEPTRIX 3.0.
+          <a href="https://github.com/theSuper5/Chashma">Source code on GitHub</a>.
+        </p>
+        <p class="note">
+          Uses <a href="https://github.com/dequelabs/axe-core">axe-core</a> by Deque Systems and the
+          <a href="https://ai.google.dev">Google Gemini API</a>.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

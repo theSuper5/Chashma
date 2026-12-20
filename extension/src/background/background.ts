@@ -90,6 +90,8 @@ async function labelWithAi(req: Extract<LibraryRequest, { type: "chashma/ai-labe
 
 async function handleLibrary(req: LibraryRequest, windowId?: number): Promise<unknown> {
   switch (req.type) {
+    case "chashma/lib-health":
+      return { ai: await callLibrary("/ai") };
     case "chashma/ai-label":
       if (windowId === undefined) throw new Error("no window");
       return labelWithAi(req, windowId);
@@ -137,6 +139,13 @@ chrome.commands.onCommand.addListener(async (command) => {
     await chrome.tabs.sendMessage(tab.id, message);
   } catch {
     // Chashma is not running on this page (for example chrome:// pages).
+  }
+});
+
+// First install: open the welcome page, which explains Chashma and its shortcuts.
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason === chrome.runtime.OnInstalledReason.INSTALL) {
+    void chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
   }
 });
 

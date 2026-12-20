@@ -153,6 +153,7 @@ export interface AiResult {
 }
 
 export type LibraryRequest =
+  | { type: "chashma/lib-health" }
   | { type: "chashma/lib-get"; pattern: string; fingerprint: string }
   | { type: "chashma/ai-label"; pattern: string; fingerprint: string; dpr: number; items: AiItem[] }
   | { type: "chashma/lib-submit"; pattern: string; fingerprint: string; fixes: unknown[] }
