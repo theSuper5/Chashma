@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy policy · Chashma</title>
+    <meta name="description" content="What data the Chashma browser extension and its fix library handle, and what they never collect." />
+    <link rel="icon" href="assets/favicon-32.png" sizes="32x32" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to main content</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="logo" href="index.html">
+          <img src="assets/icon-512.png" alt="" width="36" height="36" />
+          <span>Chashma</span>
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="index.html#how">How it works</a></li>
+            <li><a href="index.html#install" class="nav-cta">Install</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap prose">
+      <h1>Privacy policy</h1>
+      <p class="section-lead">Last updated: 20 December 2026</p>
+
+      <p>
+        Chashma is a browser extension that repairs accessibility problems on web pages for screen reader users. It is built by
+        team theSuper5. This page explains exactly what Chashma handles, and what it never collects.
+      </p>
+
+      <h2>In short</h2>
+      <ul>
+        <li>No accounts, no sign-in, no advertising, no tracking or analytics.</li>
+        <li>Chashma never reads or sends anything you type into websites.</li>
+        <li>We never sell or share data with anyone for marketing.</li>
+      </ul>
+
+      <h2>What stays in your browser</h2>
+      <p>
+        Chashma checks and repairs each page inside your own browser. The list of problems and fixes for the tab you are on is kept
+        in the browser's temporary storage and deleted when you close the tab or the browser. Your AI suggestions setting (on or off)
+        is stored in your browser only.
+      </p>
+
+      <h2>What is sent to the Chashma fix library</h2>
+      <p>To share fixes between users, the extension talks to the Chashma fix library (our server). It sends:</p>
+      <ul>
+        <li>
+          <strong>A cleaned page address:</strong> the website and path, with personal parts removed. Query strings and anything
+          after <code>#</code> are dropped, and parts that look like ids (numbers, roll numbers, tokens) are replaced with
+          <code>{id}</code>.
+        </li>
+        <li><strong>A fingerprint of the page layout:</strong> a short code calculated from the types and number of elements, not from any text.</li>
+        <li>
+          <strong>The fixes:</strong> which element was repaired (described by its position, tag name, its own visible text and
+          stable attributes such as its class name) and the accessibility label or role that was added.
+        </li>
+        <li><strong>Reports:</strong> when you report a fix as wrong, the id of that fix.</li>
+      </ul>
+      <p>Form values, passwords, cookies and the content you type are never sent.</p>
+
+      <h2>AI suggestions (optional)</h2>
+      <p>
+        For an icon or image that has no name and no other clue, and only if AI suggestions are switched on, the extension sends the
+        fix library a small picture of just that one element, cropped from the visible page, with every form field near it painted
+        black first. It also sends a little page context: the element's tag and class names, nearby page text, the link or image file
+        path (without query strings) and the page title. The fix library asks Google's Gemini API to suggest a name, and saves the
+        suggestion so the same element is never sent again. These requests are subject to
+        <a href="https://ai.google.dev/gemini-api/terms">Google's Gemini API terms</a>. You can switch AI suggestions off at any
+        time in the Chashma popup or on its welcome page.
+      </p>
+
+      <h2>Rate limits</h2>
+      <p>
+        To protect the service from abuse, the fix library counts requests per connection per hour. It does this with a scrambled
+        (hashed) version of your network address, combined with a secret value that changes every day, so it cannot be linked across
+        days. Your network address itself is never stored. Counts older than two days are deleted.
+      </p>
+
+      <h2>How long data is kept</h2>
+      <p>
+        Fixes and their review status are kept while they are useful for the page they describe. Images sent for AI suggestions are
+        not stored by the fix library. The service is hosted by Vercel (server) and Supabase (database).
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions or requests about this policy: open an issue on
+        <a href="https://github.com/theSuper5/Chashma/issues">Chashma's GitHub page</a>.
+      </p>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>Chashma is built by team theSuper5 for INCEPTRIX 3.0. <a href="index.html">Back to the home page</a>.</p>
+      </div>
+    </footer>
+  </body>
+</html>

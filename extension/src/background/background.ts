@@ -10,7 +10,7 @@
 import type { AiItem, AiResult, LibraryRequest, ReportMessage, ToggleMessage } from "../shared/types";
 
 const key = (tabId: number) => `report:${tabId}`;
-const DEFAULT_LIBRARY_URL = "http://localhost:8000";
+const DEFAULT_LIBRARY_URL = __LIBRARY_URL__; // set at build time: localhost for development, the live server in releases
 const TIMEOUT_MS = 1500;
 
 async function libraryUrl(): Promise<string> {

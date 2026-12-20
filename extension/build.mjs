@@ -5,6 +5,11 @@ import { cpSync, mkdirSync, rmSync } from "node:fs";
 
 const watch = process.argv.includes("--watch");
 
+// Where the extension finds the fix library and the website. For development these default to
+// your own computer; `npm run package` sets the live addresses from release.config.json.
+const LIBRARY_URL = (process.env.CHASHMA_LIBRARY_URL || "http://localhost:8000").replace(/\/+$/, "");
+const SITE_URL = (process.env.CHASHMA_SITE_URL || "").replace(/\/+$/, "");
+
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist", { recursive: true });
 
@@ -30,7 +35,13 @@ const options = {
   sourcemap: true,
   minify: true,
   logLevel: "info",
+  define: {
+    __LIBRARY_URL__: JSON.stringify(LIBRARY_URL),
+    __SITE_URL__: JSON.stringify(SITE_URL),
+  },
 };
+
+console.log(`Fix library: ${LIBRARY_URL}${SITE_URL ? ` | Website: ${SITE_URL}` : ""}`);
 
 if (watch) {
   const ctx = await esbuild.context(options);

@@ -8,8 +8,8 @@ Endpoints
   GET  /fixes?pattern=&fingerprint=  fixes to apply on this page (the "fast path")
   POST /fixes                        save fixes the extension found on a page
   POST /fixes/{id}/report            a user says this fix is wrong
-  GET  /review                       fixes waiting for a person to check (dashboard, Stage 5)
-  POST /review/{id}                  verify or reject a fix
+  GET  /review                       fixes waiting for a person to check (needs the admin password)
+  POST /review/{id}                  verify or reject a fix (needs the admin password)
   GET  /stats                        counts, for the demo and slides
   POST /label                        AI suggests a name for one unlabelled element (Stage 4)
   GET  /ai                           is AI labelling on, and with which provider?
@@ -19,7 +19,6 @@ import binascii
 import os
 import time
 from pathlib import Path
-from collections import deque
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
 
@@ -30,6 +29,7 @@ from sqlalchemy.orm import Session
 
 from . import db
 from .ai import AiLabel, make_provider
+from .limits import ai_calls_today, ai_daily_cap, limit_visitor, require_admin, take_ai_call
 from .models import Fix, Page, now
 from .schemas import (
     FixOut,
@@ -50,7 +50,6 @@ SERVED_STATUSES = ("suggested", "verified")
 async def lifespan(app: FastAPI):
     db.Base.metadata.create_all(db.engine)  # creates the tables on first run
     app.state.provider = make_provider()  # None = AI labelling off
-    app.state.ai_calls = deque()  # timestamps, for the rate limit
     yield
 
 
@@ -118,7 +117,8 @@ def lookup(
 
 
 @app.post("/fixes", response_model=SubmitOut)
-def submit(body: SubmitFixes, session: Session = Depends(get_session)) -> SubmitOut:
+def submit(body: SubmitFixes, request: Request, session: Session = Depends(get_session)) -> SubmitOut:
+    limit_visitor(session, request, "submit")
     page = session.scalar(select(Page).where(Page.pattern == body.pattern, Page.fingerprint == body.fingerprint))
     if not page:
         page = Page(pattern=body.pattern, fingerprint=body.fingerprint)
@@ -157,7 +157,8 @@ def submit(body: SubmitFixes, session: Session = Depends(get_session)) -> Submit
 
 
 @app.post("/fixes/{fix_id}/report", response_model=FixOut)
-def report(fix_id: int, session: Session = Depends(get_session)) -> FixOut:
+def report(fix_id: int, request: Request, session: Session = Depends(get_session)) -> FixOut:
+    limit_visitor(session, request, "report")
     fix = session.get(Fix, fix_id)
     if not fix:
         raise HTTPException(404, "fix not found")
@@ -168,7 +169,7 @@ def report(fix_id: int, session: Session = Depends(get_session)) -> FixOut:
     return to_out(fix)
 
 
-@app.get("/review", response_model=list[ReviewFixOut])
+@app.get("/review", response_model=list[ReviewFixOut], dependencies=[Depends(require_admin)])
 def review_queue(
     status: list[str] = Query(default=["reported", "suggested"]),
     limit: int = Query(default=100, le=500),
@@ -193,7 +194,7 @@ def review_queue(
     ]
 
 
-@app.post("/review/{fix_id}", response_model=FixOut)
+@app.post("/review/{fix_id}", response_model=FixOut, dependencies=[Depends(require_admin)])
 def decide(fix_id: int, body: ReviewDecision, session: Session = Depends(get_session)) -> FixOut:
     fix = session.get(Fix, fix_id)
     if not fix:
@@ -205,16 +206,20 @@ def decide(fix_id: int, body: ReviewDecision, session: Session = Depends(get_ses
 
 # ---------- Stage 4: AI labelling ----------
 
-AI_CALLS_PER_MINUTE = 30  # protects your Gemini quota and costs
 MAX_IMAGE_BYTES = 300_000
 HIGH_CONFIDENCE = 0.75
 MIN_CONFIDENCE = 0.4
 
 
 @app.get("/ai")
-def ai_status(request: Request) -> dict:
+def ai_status(request: Request, session: Session = Depends(get_session)) -> dict:
     provider = request.app.state.provider
-    return {"enabled": provider is not None, "provider": provider.name if provider else None}
+    return {
+        "enabled": provider is not None,
+        "provider": provider.name if provider else None,
+        "calls_today": ai_calls_today(session),
+        "daily_cap": ai_daily_cap(),
+    }
 
 
 def attrs_for(fix_type: str, ai: AiLabel) -> tuple[dict[str, str], str, bool] | None:
@@ -260,6 +265,7 @@ def label(body: LabelRequest, request: Request, session: Session = Depends(get_s
     if provider is None:
         session.commit()
         raise HTTPException(503, "AI labelling is off (no GEMINI_API_KEY in backend/.env)")
+    limit_visitor(session, request, "label")
 
     # 2. Check the image: small PNG only.
     try:
@@ -275,14 +281,9 @@ def label(body: LabelRequest, request: Request, session: Session = Depends(get_s
         Path(crops_dir).mkdir(parents=True, exist_ok=True)
         (Path(crops_dir) / f"{int(time.time() * 1000)}-{body.type}.png").write_bytes(image)
 
-    # 3. Rate limit.
-    calls: deque = request.app.state.ai_calls
-    t = time.monotonic()
-    while calls and t - calls[0] > 60:
-        calls.popleft()
-    if len(calls) >= AI_CALLS_PER_MINUTE:
-        raise HTTPException(429, "too many AI requests, try again in a minute")
-    calls.append(t)
+    # 3. Daily AI cap, shared by everyone (protects the Gemini quota). Counted before the call.
+    take_ai_call(session)
+    session.commit()
 
     # 4. Ask the AI.
     try:

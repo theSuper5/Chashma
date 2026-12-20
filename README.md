@@ -26,6 +26,7 @@ The extension scans every page, repairs what it can with clear rules (field labe
 - [docs/stage-2.2.md](docs/stage-2.2.md): fixes after the Parivahan home page test
 - [docs/stage-3.md](docs/stage-3.md): the shared fix library
 - [docs/stage-4.md](docs/stage-4.md): AI labelling
+- [docs/deploy.md](docs/deploy.md): making Chashma live (Vercel + Supabase)
 - [docs/release.md](docs/release.md): packaging the extension for download
 - [website/README.md](website/README.md): the landing page
 - [backend/README.md](backend/README.md): running the backend
@@ -76,6 +77,7 @@ Details, including how to test with NVDA, are in the `docs/` folder.
 
 - [axe-core](https://github.com/dequelabs/axe-core) by Deque Systems (MPL-2.0): accessibility rule engine
 - [esbuild](https://esbuild.github.io), [TypeScript](https://www.typescriptlang.org), [Vitest](https://vitest.dev), [Playwright](https://playwright.dev): build and test tools
+- [fflate](https://github.com/101arrowz/fflate): packaging the release zip
 - [FastAPI](https://fastapi.tiangolo.com), [SQLAlchemy](https://www.sqlalchemy.org), [Pydantic](https://docs.pydantic.dev), [Uvicorn](https://www.uvicorn.org): backend
 - [Google Gemini API](https://ai.google.dev): AI labelling
 - Later stages: pdf.js, Tesseract OCR
@@ -83,3 +85,7 @@ Details, including how to test with NVDA, are in the `docs/` folder.
 ## Use of AI tools
 
 In line with the INCEPTRIX guidelines on responsible AI use: the initial project structure and the Stage 1 to 4 code were drafted with the help of an AI assistant (Claude). Each team member owns one module, reviews and modifies it, tests it on real portals, and documents it in `docs/`. Further AI-assisted work (for example GitHub Copilot) is noted in each stage's doc.
+
+## Licence
+
+See [LICENSE](LICENSE).

@@ -27,3 +27,9 @@ chrome.runtime
   .catch(() => {
     libraryStatus.textContent = "The fix library is not reachable right now. Chashma is working on its own.";
   });
+
+// Link to the public website, when this build knows its address.
+if (__SITE_URL__) {
+  (document.getElementById("site-href") as HTMLAnchorElement).href = __SITE_URL__;
+  document.getElementById("site-link")!.hidden = false;
+}

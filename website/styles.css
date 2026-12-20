@@ -426,3 +426,17 @@ details p {
     display: none;
   }
 }
+
+/* Text pages (privacy policy) */
+.prose {
+  max-width: 760px;
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+.prose h2 {
+  font-size: 26px;
+  margin-top: 36px;
+}
+.prose li {
+  margin: 6px 0;
+}

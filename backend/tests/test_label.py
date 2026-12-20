@@ -50,7 +50,7 @@ def use(client, answer: AiLabel) -> Fixed:
 
 
 def test_ai_status_reports_mock(client):
-    assert client.get("/ai").json() == {"enabled": True, "provider": "mock"}
+    assert client.get("/ai").json() == {"enabled": True, "provider": "mock", "calls_today": 0, "daily_cap": 300}
 
 
 def test_confident_label_is_saved_and_reused_without_a_second_ai_call(client):

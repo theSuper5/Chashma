@@ -32,7 +32,13 @@ Data is stored in `backend/chashma.db` (one SQLite file, not committed to git). 
 python -m pytest
 ```
 
-21 tests: saving and serving fixes, duplicates, layout changes, reports, review, rejecting unsafe attributes or typed values, and AI labelling with fake providers (no key or network needed).
+To run the same tests against PostgreSQL (its test database is wiped), set `TEST_DATABASE_URL` first.
+
+27 tests: saving and serving fixes, duplicates, layout changes, reports, review, rejecting unsafe attributes or typed values, and AI labelling with fake providers (no key or network needed).
+
+## Going live
+
+See `docs/deploy.md`: Vercel runs this backend (`vercel.json` is already here) and Supabase provides the PostgreSQL database. In public, set `ADMIN_TOKEN`; per-connection limits and a daily AI cap (`AI_DAILY_CAP`) protect the service (`app/limits.py`).
 
 ## Optional: PostgreSQL with Docker
 
@@ -69,6 +75,8 @@ uvicorn app.main:app --reload
 | `app/models.py` | Database tables: `pages` and `fixes` |
 | `app/schemas.py` | Request/response shapes and the safety checks |
 | `app/db.py` | Database connection (SQLite by default, PostgreSQL via `DATABASE_URL`); loads `.env` |
+| `app/limits.py` | Daily AI cap, per-connection hourly limits, admin password for review |
+| `vercel.json`, `.python-version` | Settings for hosting on Vercel |
 | `app/ai.py` | AI providers: Gemini, mock (tests), off; the prompt; reading the AI's answer |
 | `tests/` | Automatic tests (each test gets a fresh temporary database) |
 | `Dockerfile`, `docker-compose.yml` | Optional: run with PostgreSQL in Docker |

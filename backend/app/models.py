@@ -7,7 +7,9 @@ Fix:  one repair on one element of that page, with several locators to find the
 """
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint
+from datetime import date
+
+from sqlalchemy import JSON, Date, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -53,3 +55,18 @@ class Fix(Base):
     last_seen: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
     page: Mapped[Page] = relationship(back_populates="fixes")
+
+
+class Counter(Base):
+    """Usage counters for rate limits and the daily AI cap.
+
+    Kept in the database (not in memory) because on a serverless host each request can run on
+    a different machine. Visitors are identified only by a salted hash of their network address,
+    which changes every day; the address itself is never stored.
+    """
+
+    __tablename__ = "counters"
+
+    key: Mapped[str] = mapped_column(String(120), primary_key=True)  # e.g. "ai-day" or "label:<hash>:13"
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    count: Mapped[int] = mapped_column(Integer, default=0)
