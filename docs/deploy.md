@@ -47,7 +47,7 @@ Free Supabase projects pause after a week with no activity. Open the project (or
    Do **not** set `SAVE_AI_CROPS` or `AI_PROVIDER` here.
 6. **Deploy.** When it finishes, open `https://<your-api>.vercel.app/health` → `{"ok":true}`, and `/ai` → `"enabled": true, "provider": "gemini"`.
 
-## Step 3: Vercel, website
+## Step 3: Vercel, website 
 
 1. **Add New** → **Project** → import `theSuper5/Chashma` again.
 2. **Project name:** for example `chashma`.

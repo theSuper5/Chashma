@@ -1,5 +1,5 @@
 {
   "_comment": "Live addresses used by `npm run package`. Fill these in after deploying (see docs/deploy.md).",
-  "libraryUrl": "",
-  "siteUrl": ""
+  "libraryUrl": "https://chashma-api.vercel.app/",
+  "siteUrl": "https://chashma-navy.vercel.app"
 }
