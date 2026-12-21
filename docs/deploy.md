@@ -73,6 +73,7 @@ Free Supabase projects pause after a week with no activity. Open the project (or
 
 `npm run build` still uses `http://localhost:8000` for development.
 
+
 ## Step 5: publish the download
 
 1. GitHub → Chashma → **Releases** → **Draft a new release**.
