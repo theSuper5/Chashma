@@ -1,19 +1,17 @@
 // Content script: runs inside every page you open.
 //
-// Pipeline (Stage 3):
-//   1. wait for the page to settle                         (settle.ts)
-//   2. identify the page                                   (identify.ts)
-//   4. detect issues on the original page                  (detect.ts, customChecks.ts)
-//   3. apply known fixes from the shared library           (library.ts)
-//   5. rule-based repairs for anything still missing       (../repair/*)
-//      re-scan to measure what is left
-//   7. announce the result to the screen reader            (../repair/announce.ts)
-//   -> send new fixes to the library, and the report to the background worker
-//   6. AI labelling for what the rules could not name      (../ai/*)  -- runs last, in the
-//      background, so the page is already usable while the AI answers
+// Pipeline (since 0.5.2):
+//   1. wait for the page to settle                              (settle.ts)
+//   2. identify the page, and ask the shared library in the background   (identify.ts, library.ts)
+//   3. detect issues on the page exactly as the website made it (detect.ts, customChecks.ts)
+//   4. repair with rules: no server needed, so the page is usable at once   (../repair/*)
+//   5. watch for content that appears later (tabs, pop-ups, single-page apps) and repair it too
+//   6. add the library's saved fixes (for example AI names) and confirm the rest (library.ts)
+//   7. re-scan to measure what is left, and announce the result (../repair/announce.ts)
+//   8. send this visit's fixes to the library, and the report to the background worker
+//   9. AI labelling for what nothing else could name, in the background   (../ai/*)
 //
-// Step 4 runs before step 3 on purpose: "problems found" always describes the page as the
-// website made it, whether or not the library already knew it.
+// Nothing the user needs waits for the network: a slow or missing library only delays the extras.
 import { waitForSettle } from "./settle";
 import { cleanUrl, fingerprint } from "./identify";
 import { runAxe } from "./detect";
@@ -66,17 +64,26 @@ async function main(): Promise<void> {
   const pagePattern = cleanUrl(location.href);
   const pageFingerprint = fingerprint(document);
 
-  busy = true;
-  // Ask the library while axe scans the original page: both take a moment.
-  const [issues, lookup] = await Promise.all([scan(), fetchLibrary(pagePattern, pageFingerprint)]);
+  // Ask the library now; its answer is used below. Nothing waits for it before the rules run.
+  const lookupPromise = fetchLibrary(pagePattern, pageFingerprint);
 
+  busy = true;
+  const issues = await scan(); // the page exactly as the website made it
+  // Rules first: they need no server, so the page is usable at once even if the library is slow.
+  runRepairs(document, applier);
+  busy = false;
+  // From here on, forms and content that appear later (tabs, pop-ups, single-page apps) are repaired too.
+  watchForNewContent(pagePattern, pageFingerprint);
+
+  // Then the library adds what rules can't do (such as names suggested by AI), and confirms the rest.
+  const lookup = await lookupPromise;
   const library: LibraryStatus = { state: lookup ? "connected" : "offline", reused: 0, saved: 0, notFound: 0, stale: lookup?.stale ?? 0 };
   if (lookup) {
     const result = applyLibraryFixes(document, applier, lookup.fixes);
-    library.reused = result.applied;
+    library.reused = result.applied + result.confirmed;
     library.notFound = result.notFound;
   }
-  runRepairs(document, applier);
+  busy = true;
   const issuesAfter = await scan();
   busy = false;
 
@@ -114,7 +121,6 @@ async function main(): Promise<void> {
   // the server may be awake by now, and saving has a longer time limit.
   library.saved = await submitNewFixes(pagePattern, pageFingerprint, fixes, true);
   await sendReport();
-  watchForNewContent(pagePattern, pageFingerprint);
 
   // AI labelling goes through the library (that is where the AI key lives) and needs the user's consent.
   if (ai.state === "on") startAi(pagePattern, pageFingerprint, ai);
@@ -134,28 +140,56 @@ function startAi(pattern: string, fp: string, ai: AiStatus): void {
   void sendReport(); // shows "asked" in the popup straight away
 }
 
-/** Repair content the page adds later. Re-scanning with axe is skipped here to stay fast. */
+/**
+ * Repair content that appears after the first pass: forms added by a tab or a single-page app,
+ * and parts that were hidden and are now shown (a class, style or hidden attribute changes).
+ * Runs at most every 400 ms after the page changes; a change while Chashma is busy is queued,
+ * never dropped. Re-scanning with axe is skipped here to stay fast.
+ */
 function watchForNewContent(pattern: string, fp: string): void {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  const live = () => document.getElementById("chashma-live");
+
+  const schedule = () => {
+    if (timer) return;
+    timer = setTimeout(run, 400);
+  };
+  const run = async () => {
+    timer = undefined;
+    if (!applier.enabled) return;
+    if (busy) {
+      schedule(); // try again once the current scan is done
+      return;
+    }
+    const before = applier.records().length;
+    runRepairs(document, applier);
+    const added = applier.records().length - before;
+    if (added > 0 && report) {
+      report.fixes = applier.records();
+      announce(document, added === 1 ? "Chashma: 1 more fix applied." : `Chashma: ${added} more fixes applied.`);
+      void sendReport();
+      report.library.saved += await submitNewFixes(pattern, fp, report.fixes);
+      void sendReport();
+    }
+  };
+
   const observer = new MutationObserver((mutations) => {
-    const relevant = mutations.some((m) =>
-      Array.from(m.addedNodes).some((n) => n.nodeType === Node.ELEMENT_NODE && (n as Element).id !== "chashma-live"),
-    );
-    if (!relevant || busy || !applier.enabled) return;
-    clearTimeout(timer);
-    timer = setTimeout(async () => {
-      const before = applier.records().length;
-      runRepairs(document, applier);
-      const added = applier.records().length - before;
-      if (added > 0 && report) {
-        report.fixes = applier.records();
-        announce(document, added === 1 ? "Chashma: 1 more fix applied." : `Chashma: ${added} more fixes applied.`);
-        if (report) report.library.saved += await submitNewFixes(pattern, fp, report.fixes);
-        void sendReport();
-      }
-    }, 500);
+    const region = live();
+    const relevant = mutations.some((m) => {
+      if (region && region.contains(m.target)) return false; // our own announcements
+      if (m.type === "attributes") return true; // shown or hidden by class, style or hidden
+      return Array.from(m.addedNodes).some((n) => n.nodeType === Node.ELEMENT_NODE);
+    });
+    if (relevant) schedule();
   });
-  observer.observe(document.body, { childList: true, subtree: true });
+  // Only attributes that show or hide things. Chashma's own changes (role, aria-*, tabindex, alt, id)
+  // are not in this list, so our repairs never trigger another round.
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class", "style", "hidden", "open", "aria-hidden"],
+  });
 }
 
 /** Switch one fix off, tell the user, and tell the library so nobody else gets it. */

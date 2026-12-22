@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tabbed login form (test page)</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #fff; }
+  .wrap { width: 440px; margin: 24px 60px; }
+  .tabs { display: flex; border-bottom: 1px solid #ddd; }
+  .tabs [role=tab] { flex: 1; padding: 12px; text-align: center; cursor: pointer; letter-spacing: 1px; color: #555; }
+  .tabs [role=tab][aria-selected=true] { color: #3f51b5; border-bottom: 2px solid #3f51b5; }
+  h3 { font-size: 28px; margin: 24px 0 12px; }
+  .form-label { display: block; font-size: 16px; margin: 28px 0 10px; color: #222; }
+  .form-control { display: block; width: 100%; box-sizing: border-box; height: 42px; border: 0; background: #f2f2f2; padding: 8px; }
+  .hint { text-align: right; font-size: 13px; color: #999; margin-top: 4px; }
+  .otp { display: flex; gap: 20px; } .otp input { width: 56px; height: 42px; border: 0; background: #f2f2f2; text-align: center; }
+  .btns { display: flex; gap: 20px; margin-top: 40px; } .btns button { flex: 1; height: 48px; }
+</style>
+</head>
+<body>
+<!-- Copies the student login of the National Scholarship Portal (scholarships.gov.in/otrapplication/login-page),
+     December 2026. The page opens on the Aadhaar tab. Choosing "OTR" REPLACES the form with a new one
+     (added to the page after it has loaded), as the real single-page app does. Labels are text above each
+     box, not linked to it. -->
+<div class="wrap">
+  <div class="tabs" role="tablist">
+    <div role="tab" aria-selected="true" id="tab-aadhaar">Aadhaar</div>
+    <div role="tab" aria-selected="false" id="tab-otr">OTR</div>
+  </div>
+  <div id="panel"></div>
+</div>
+<script>
+const forms = {
+  aadhaar: `<h3>Login with Aadhaar</h3>
+    <div><span class="form-label">Aadhaar No.<span style="color:red">*</span></span><input class="form-control" type="text" id="aadhaar"></div>
+    <div><span class="form-label">Enter OTP <span style="color:red">*</span></span>
+      <div class="otp"><input type="text" maxlength="1" id="otp1"><input type="text" maxlength="1" id="otp2"><input type="text" maxlength="1" id="otp3"><input type="text" maxlength="1" id="otp4"><input type="text" maxlength="1" id="otp5"><input type="text" maxlength="1" id="otp6"></div></div>
+    <div><span class="form-label">Enter Captcha Code<span style="color:red">*</span></span><input class="form-control" type="text" id="captcha"></div>
+    <div class="btns"><button type="button">Cancel</button><button type="button">Proceed</button></div>`,
+  otr: `<h3>Login with OTR</h3>
+    <div><label class="form-label">Enter OTR (One Time Registration) no.<span style="color:red">*</span></label><input class="form-control" type="text" id="otr">
+      <div class="hint"><a href="#forgot-otr">Forgot OTR?</a></div></div>
+    <div><label class="form-label">Password<span style="color:red">*</span></label><input class="form-control" type="password" id="password">
+      <div class="hint"><a href="#forgot-password">Forgot Password?</a></div></div>
+    <div class="btns"><button type="button">Cancel</button><button type="button">Login</button></div>`,
+};
+function show(name) {
+  document.getElementById("panel").innerHTML = forms[name];
+  document.getElementById("tab-aadhaar").setAttribute("aria-selected", name === "aadhaar");
+  document.getElementById("tab-otr").setAttribute("aria-selected", name === "otr");
+}
+document.getElementById("tab-aadhaar").onclick = () => show("aadhaar");
+document.getElementById("tab-otr").onclick = () => show("otr");
+show("aadhaar");
+</script>
+</body>
+</html>

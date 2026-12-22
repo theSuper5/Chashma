@@ -57,9 +57,18 @@ function siteFixedItself(fix: LibraryFix, el: Element): boolean {
   }
 }
 
-/** Returns how many fixes were applied and how many could not be placed confidently. */
-export function applyLibraryFixes(doc: Document, applier: FixApplier, fixes: LibraryFix[]): { applied: number; notFound: number } {
+/**
+ * Apply saved fixes. Chashma's own rules run first (they need no server), so an element may already
+ * be repaired: then the saved fix just confirms it ("confirmed"), and the rule's repair is linked to
+ * the library entry, so a report reaches everyone. Returns applied, confirmed and not-found counts.
+ */
+export function applyLibraryFixes(
+  doc: Document,
+  applier: FixApplier,
+  fixes: LibraryFix[],
+): { applied: number; confirmed: number; notFound: number } {
   let applied = 0;
+  let confirmed = 0;
   let notFound = 0;
   for (const fix of fixes) {
     const attrs = safeAttrs(fix.attrs);
@@ -68,6 +77,14 @@ export function applyLibraryFixes(doc: Document, applier: FixApplier, fixes: Lib
     const el = findByLocator(doc, fix.locator);
     if (!el) {
       notFound++;
+      continue;
+    }
+    if (applier.has(el)) {
+      const record = applier.records()[applier.indexFor(el)];
+      if (record && !record.removed && record.type === fix.type) {
+        record.serverId ??= fix.id;
+        confirmed++;
+      }
       continue;
     }
     if (siteFixedItself(fix, el)) continue;
@@ -80,7 +97,7 @@ export function applyLibraryFixes(doc: Document, applier: FixApplier, fixes: Lib
     );
     if (ok) applied++;
   }
-  return { applied, notFound };
+  return { applied, confirmed, notFound };
 }
 
 /**

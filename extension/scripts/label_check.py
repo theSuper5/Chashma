@@ -30,6 +30,11 @@ EXPECT = {
         "male": "Male",
         "female": "Female",
     },
+    "tabbed-login.html": {
+        "aadhaar": "Aadhaar No.*",
+        **{f"otp{i}": f"Enter OTP, digit {i} of 6" for i in range(1, 7)},
+        "captcha": "Enter Captcha Code*",
+    },
 }.get(PAGE, {})
 
 NAMES_JS = """() => [...document.querySelectorAll('input:not([type=hidden]), select, textarea')].map(el => {

@@ -176,8 +176,47 @@ function promptOption(select: HTMLSelectElement): string {
   return looksLikePrompt ? text : "";
 }
 
+/**
+ * One-digit boxes in a row ("Enter OTP" over six small boxes, PIN or date parts): one piece of text
+ * names the whole row, so each box gets "Enter OTP, digit 3 of 6". Found by shape: at least four
+ * small text boxes (each at most 80 px wide) side by side, in the same area of the page.
+ */
+const DIGIT_TYPES = new Set(["text", "tel", "number", "password", ""]);
+function digitRows(fields: Element[]): Element[][] {
+  const rows = new Map<string, Element[]>();
+  const scopes = new Map<Element, number>();
+  for (const f of fields) {
+    if (!(f instanceof HTMLInputElement) || !DIGIT_TYPES.has(f.getAttribute("type") ?? "")) continue;
+    const r = f.getBoundingClientRect();
+    if (r.width > 80) continue;
+    const scope = scopeFor(f);
+    if (!scopes.has(scope)) scopes.set(scope, scopes.size);
+    const key = `${scopes.get(scope)}:${Math.round(r.top / 6)}`;
+    rows.set(key, [...(rows.get(key) ?? []), f]);
+  }
+  return Array.from(rows.values())
+    .filter((row) => row.length >= 4)
+    .map((row) => row.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left));
+}
+
 export function repairLabels(doc: Document, applier: FixApplier): void {
+  const fields = Array.from(doc.querySelectorAll(FIELDS)).filter(isVisible);
+  const needName = (f: Element) => !hasAccessibleName(f) && !applier.has(f);
+  if (!fields.some(needName)) return; // nothing to do: skip the layout work (this runs again on every page change)
   const pairs = pairLabels(doc);
+
+  // Rows of one-digit boxes first, so the row's text names every box, not just one.
+  for (const row of digitRows(fields)) {
+    const text = row.map((f) => pairs.get(f)).find((m) => m && m.method !== "layout-overlay");
+    const label = text ? cleanLabelText(text.el.textContent ?? "") : "";
+    if (!label) continue;
+    row.forEach((box, i) => {
+      if (!needName(box)) return;
+      const value = `${label}, digit ${i + 1} of ${row.length}`;
+      applier.apply(box, { "aria-label": value }, { type: "label", value, method: "digit-row" });
+    });
+  }
+
   doc.querySelectorAll(FIELDS).forEach((field) => {
     if (!isVisible(field) || hasAccessibleName(field) || applier.has(field)) return;
     const match = pairs.get(field);

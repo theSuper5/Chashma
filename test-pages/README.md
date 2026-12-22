@@ -6,6 +6,7 @@ Pages we develop and demo on, so we don't depend on live government sites (which
 | --- | --- |
 | `results-form.html` | Fictional exam-results portal with the same mistakes as real ones: unlabelled fields, clickable `div`s, unnamed icon links, an image-only captcha |
 | `floating-labels.html` | Copies the layout of the VTU results form (Dec 2026): field names drawn **on top of** the boxes ("floating labels"), a slot dropdown whose first option is the prompt, plus a second form with labels above closely stacked boxes and one box with no label at all. `scripts/label_check.py` checks every field's name on it |
+| `tabbed-login.html` | Copies the student login of the National Scholarship Portal (Dec 2026): opens on the Aadhaar tab (labels above the boxes, a row of six one-digit OTP boxes); choosing OTR **replaces** the form after the page has loaded. `scripts/late_content_check.py` checks the OTR fields get named even when the library is slow |
 | `gov-portal.html` | Fictional department home page with patterns from parivahan.gov.in: A-/A/A+ controls, icon search button, header block, hidden skip link, no main area, service cards with duplicate arrow links, and elements only AI can name (print icon, menu icon, badge image, icon button next to a filled-in field) |
 
 ## Adding a real portal
