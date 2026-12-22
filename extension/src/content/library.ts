@@ -1,8 +1,9 @@
 // Step 3 of the pipeline: the shared fix library.
 //
 //  - fetchLibrary(): ask the backend (through the background worker) for fixes saved for
-//    this page pattern + fingerprint. Gives up after 1.5 s so a slow or missing server
-//    never blocks the page: Chashma then simply works alone, as in Stage 2.
+//    this page pattern + fingerprint. Gives up after 3 s so a slow or missing server
+//    never blocks the page for long: Chashma then simply works alone, as in Stage 2.
+//    (The background worker also "wakes" the server while the page is still loading.)
 //  - applyLibraryFixes(): find each fix's element with its locators and apply it,
 //    after checking its attributes against the safe list.
 //  - submitNewFixes(): send fixes worked out on this visit, so the next visitor reuses them.
@@ -12,10 +13,12 @@ import { safeAttrs } from "../shared/safeAttrs";
 import { hasAccessibleName } from "../shared/a11y";
 import type { FixRecord, LibraryFix, LibraryRequest } from "../shared/types";
 
-const TIMEOUT_MS = 1500;
+/** How long the page waits for saved fixes. Saving and reporting happen afterwards and may take longer. */
+const LOOKUP_TIMEOUT_MS = 3000;
+const SAVE_TIMEOUT_MS = 10000;
 
-function ask<T>(request: LibraryRequest): Promise<T | null> {
-  const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), TIMEOUT_MS));
+function ask<T>(request: LibraryRequest, timeoutMs: number): Promise<T | null> {
+  const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs));
   const call = chrome.runtime
     .sendMessage(request)
     .then((r: { ok: boolean; data?: T }) => (r?.ok ? (r.data as T) : null))
@@ -29,7 +32,7 @@ export interface LookupResult {
 }
 
 export function fetchLibrary(pattern: string, fingerprint: string): Promise<LookupResult | null> {
-  return ask<LookupResult>({ type: "chashma/lib-get", pattern, fingerprint });
+  return ask<LookupResult>({ type: "chashma/lib-get", pattern, fingerprint }, LOOKUP_TIMEOUT_MS);
 }
 
 /**
@@ -126,7 +129,7 @@ export async function submitNewFixes(pattern: string, fingerprint: string, recor
   }
   if (payload.length === 0) return 0;
 
-  const result = await ask<{ ids: number[]; created: boolean[] }>({ type: "chashma/lib-submit", pattern, fingerprint, fixes: payload });
+  const result = await ask<{ ids: number[]; created: boolean[] }>({ type: "chashma/lib-submit", pattern, fingerprint, fixes: payload }, SAVE_TIMEOUT_MS);
   if (!result) return 0;
   result.ids.forEach((id, i) => {
     owners[i].serverId = id;
@@ -136,5 +139,5 @@ export async function submitNewFixes(pattern: string, fingerprint: string, recor
 }
 
 export function reportToLibrary(id: number): Promise<unknown> {
-  return ask({ type: "chashma/lib-report", id });
+  return ask({ type: "chashma/lib-report", id }, SAVE_TIMEOUT_MS);
 }

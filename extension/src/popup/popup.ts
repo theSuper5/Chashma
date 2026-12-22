@@ -55,7 +55,7 @@ function renderAi(report: PageReport): void {
   const ai = report.ai;
   const line = byId("ai");
   if (ai.state === "off") line.textContent = "AI suggestions: switched off.";
-  else if (ai.state === "unavailable") line.textContent = "AI suggestions: unavailable (library offline or no AI key on the server).";
+  else if (ai.state === "unavailable") line.textContent = "AI suggestions: unavailable right now (the fix library did not answer, or AI is not set up on it).";
   else if (ai.asked === 0) line.textContent = "AI suggestions: nothing needed on this page.";
   else
     line.textContent = `AI suggestions: ${ai.asked} elements needed one. ${ai.labelled} new, ${ai.cached} from the library, ${ai.skipped} left alone (AI not sure).`;
@@ -65,7 +65,7 @@ function renderLibrary(report: PageReport): void {
   const lib = report.library;
   const line = byId("library");
   if (lib.state === "offline") {
-    line.textContent = "Fix library: offline. Chashma is working on its own.";
+    line.textContent = "Fix library: did not answer in time. Chashma repaired this page on its own and will try again on the next page.";
     return;
   }
   const parts = [`${lib.reused} fixes reused`, `${lib.saved} new saved`];

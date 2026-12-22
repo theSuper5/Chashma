@@ -82,7 +82,10 @@ async function main(): Promise<void> {
 
   const fixes = applier.records();
   const aiOn = await aiEnabledByUser();
-  const ai: AiStatus = { state: !aiOn ? "off" : lookup ? "on" : "unavailable", asked: 0, labelled: 0, cached: 0, skipped: 0 };
+  // AI goes through the library too, but its requests may wait much longer than the 3 s lookup,
+  // so a slow lookup does not switch AI off. If the library really is unreachable, the labeller
+  // marks AI as unavailable when its first request fails.
+  const ai: AiStatus = { state: aiOn ? "on" : "off", asked: 0, labelled: 0, cached: 0, skipped: 0 };
   report = {
     pagePattern,
     fingerprint: pageFingerprint,
@@ -107,14 +110,13 @@ async function main(): Promise<void> {
 
   await sendReport();
 
-  // Save this visit's new fixes for the next visitor (only if the library answered).
-  if (lookup) {
-    library.saved = await submitNewFixes(pagePattern, pageFingerprint, fixes, true);
-    await sendReport();
-  }
+  // Save this visit's fixes for the next visitor. Tried even if the lookup was too slow:
+  // the server may be awake by now, and saving has a longer time limit.
+  library.saved = await submitNewFixes(pagePattern, pageFingerprint, fixes, true);
+  await sendReport();
   watchForNewContent(pagePattern, pageFingerprint);
 
-  // AI labelling needs the library (that is where the AI key lives) and the user's consent.
+  // AI labelling goes through the library (that is where the AI key lives) and needs the user's consent.
   if (ai.state === "on") startAi(pagePattern, pageFingerprint, ai);
 }
 
@@ -148,7 +150,7 @@ function watchForNewContent(pattern: string, fp: string): void {
       if (added > 0 && report) {
         report.fixes = applier.records();
         announce(document, added === 1 ? "Chashma: 1 more fix applied." : `Chashma: ${added} more fixes applied.`);
-        if (report?.library.state === "connected") report.library.saved += await submitNewFixes(pattern, fp, report.fixes);
+        if (report) report.library.saved += await submitNewFixes(pattern, fp, report.fixes);
         void sendReport();
       }
     }, 500);

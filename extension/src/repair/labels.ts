@@ -1,10 +1,23 @@
 // Repair rule 1: link form fields to their visible label text.
 //
-// Problem: "Enter USN" is written next to the box, but nothing connects the two,
+// Problem: "Enter USN" is written on or next to the box, but nothing connects the two,
 // so NVDA says "edit, blank".
-// Fix: find the text a sighted person would read as the label (left on the same
-// line, or just above), and point the field at it with aria-labelledby.
-// The real on-page text is reused, so if the site changes the wording, so does the label.
+// Fix: find the text a sighted person would read as the label, and point the field at
+// it with aria-labelledby. The real on-page text is reused, so if the site changes the
+// wording, so does the label.
+//
+// Where a label can sit, best first:
+//   overlay  text drawn ON the box (a "floating label" or fake placeholder, as on the
+//            VTU results form)
+//   left     on the same line, up to 220 px to the left
+//   above    up to 48 px above, overlapping the box horizontally, with no other field
+//            in between
+//
+// Safety: a wrong label is worse than none, because a blind user would type the wrong
+// thing into the box. So each piece of text may label at most ONE field, and every
+// visible field, even one that already has a name, competes for the text around it.
+// The closest pairs are settled first. Example: "Enter USN" is drawn on the USN box,
+// so it belongs to that box and can never be given to the captcha box below it.
 import type { FixApplier } from "./applier";
 import { cleanLabelText } from "./clues";
 import { hasAccessibleName, isVisible } from "../shared/a11y";
@@ -15,6 +28,18 @@ const CONTROLS = "input, select, textarea, button";
 /** Max distances in CSS pixels. Wider than this and the text probably belongs to something else. */
 const MAX_LEFT_GAP = 220;
 const MAX_ABOVE_GAP = 48;
+/** Text counts as drawn on the box when at least this share of it lies inside the box. */
+const OVERLAY_SHARE = 0.5;
+
+type Method = "layout-overlay" | "layout-left" | "layout-above";
+
+interface Match {
+  field: Element;
+  el: Element;
+  method: Method;
+  /** Lower is better. Overlay beats everything; then the smallest gap. */
+  score: number;
+}
 
 /** Elements whose own text (not their children's) could be a label. */
 function candidateTexts(scope: Element): Element[] {
@@ -36,53 +61,113 @@ function scopeFor(field: Element): Element {
   const form = field.closest("form, fieldset, table");
   if (form) return form;
   let scope: Element = field;
-  for (let i = 0; i < 3 && scope.parentElement && scope.parentElement !== document.body; i++) {
+  for (let i = 0; i < 3 && scope.parentElement && scope.parentElement !== field.ownerDocument.body; i++) {
     scope = scope.parentElement;
   }
   return scope;
 }
 
-interface Match {
-  el: Element;
-  method: "layout-left" | "layout-above";
-  distance: number;
+/** Is another field sitting between this text (above) and this field? Then the text is not ours. */
+function fieldInBetween(text: DOMRect, box: DOMRect, field: Element, all: Map<Element, DOMRect>): boolean {
+  for (const [other, r] of all) {
+    if (other === field) continue;
+    const overlapsX = r.left < box.right && r.right > box.left;
+    if (overlapsX && r.top >= text.bottom - 4 && r.bottom <= box.top + 4) return true;
+  }
+  return false;
 }
 
-function findVisualLabel(field: Element): Match | null {
-  const box = field.getBoundingClientRect();
+function matchesFor(field: Element, box: DOMRect, all: Map<Element, DOMRect>, texts: Element[]): Match[] {
+  const out: Match[] = [];
   const midY = box.top + box.height / 2;
-  let best: Match | null = null;
-
-  for (const el of candidateTexts(scopeFor(field))) {
+  for (const el of texts) {
     const r = el.getBoundingClientRect();
-    let match: Match | null = null;
+    const area = r.width * r.height;
+    if (area <= 0) continue;
 
+    // Drawn on top of the box: a floating label or fake placeholder.
+    const ix = Math.max(0, Math.min(r.right, box.right) - Math.max(r.left, box.left));
+    const iy = Math.max(0, Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top));
+    if (ix * iy >= OVERLAY_SHARE * area) {
+      out.push({ field, el, method: "layout-overlay", score: -1 });
+      continue;
+    }
     // Left of the field, on the same line.
     if (r.right <= box.left + 4 && r.top <= midY && r.bottom >= midY) {
       const gap = box.left - r.right;
-      if (gap <= MAX_LEFT_GAP) match = { el, method: "layout-left", distance: gap };
+      if (gap <= MAX_LEFT_GAP) out.push({ field, el, method: "layout-left", score: gap });
+      continue;
     }
-    // Just above the field, overlapping it horizontally.
-    if (!match && r.bottom <= box.top + 4 && r.left < box.right && r.right > box.left) {
+    // Just above the field, overlapping it horizontally, nothing in between.
+    if (r.bottom <= box.top + 4 && r.left < box.right && r.right > box.left) {
       const gap = box.top - r.bottom;
-      if (gap <= MAX_ABOVE_GAP) match = { el, method: "layout-above", distance: gap };
+      if (gap <= MAX_ABOVE_GAP && !fieldInBetween(r, box, field, all)) {
+        out.push({ field, el, method: "layout-above", score: gap });
+      }
     }
-    if (match && (!best || match.distance < best.distance)) best = match;
   }
-  return best;
+  return out;
+}
+
+/**
+ * Pair fields with label texts, one to one, closest pairs first (a greedy matching).
+ * Fields that already have a name take part too, so they keep "their" text.
+ */
+export function pairLabels(doc: Document): Map<Element, Match> {
+  const fields = Array.from(doc.querySelectorAll(FIELDS)).filter(isVisible);
+  const boxes = new Map(fields.map((f) => [f, f.getBoundingClientRect()] as const));
+  const textsByScope = new Map<Element, Element[]>();
+
+  const all: Match[] = [];
+  for (const field of fields) {
+    const scope = scopeFor(field);
+    let texts = textsByScope.get(scope);
+    if (!texts) {
+      texts = candidateTexts(scope);
+      textsByScope.set(scope, texts);
+    }
+    all.push(...matchesFor(field, boxes.get(field)!, boxes, texts));
+  }
+
+  all.sort((a, b) => a.score - b.score);
+  const usedText = new Set<Element>();
+  const result = new Map<Element, Match>();
+  for (const m of all) {
+    if (result.has(m.field) || usedText.has(m.el)) continue;
+    result.set(m.field, m);
+    usedText.add(m.el);
+  }
+  return result;
+}
+
+/** A dropdown whose first option is a prompt ("Select slot", "-- Choose --") can be named by it. */
+function promptOption(select: HTMLSelectElement): string {
+  const first = select.options[0];
+  if (!first) return "";
+  const text = cleanLabelText(first.textContent ?? "");
+  if (!text || text.length > 60) return "";
+  const looksLikePrompt = first.value === "" || first.disabled || /^[\s\-–—*]*(select|choose|please)\b/i.test(text);
+  return looksLikePrompt ? text : "";
 }
 
 export function repairLabels(doc: Document, applier: FixApplier): void {
+  const pairs = pairLabels(doc);
   doc.querySelectorAll(FIELDS).forEach((field) => {
-    if (!isVisible(field) || hasAccessibleName(field)) return;
-    const match = findVisualLabel(field);
-    if (!match) return; // left for Stage 4 (AI)
-
-    const id = applier.ensureId(match.el);
-    applier.apply(field, { "aria-labelledby": id }, {
-      type: "label",
-      value: cleanLabelText(match.el.textContent ?? ""),
-      method: match.method,
-    });
+    if (!isVisible(field) || hasAccessibleName(field) || applier.has(field)) return;
+    const match = pairs.get(field);
+    if (match) {
+      const id = applier.ensureId(match.el);
+      applier.apply(field, { "aria-labelledby": id }, {
+        type: "label",
+        value: cleanLabelText(match.el.textContent ?? ""),
+        method: match.method,
+      });
+      return;
+    }
+    if (field instanceof HTMLSelectElement) {
+      const prompt = promptOption(field);
+      if (prompt) applier.apply(field, { "aria-label": prompt }, { type: "label", value: prompt, method: "first-option" });
+    }
+    // Anything else is left alone: no label is better than a guessed one.
   });
 }

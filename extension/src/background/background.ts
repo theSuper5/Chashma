@@ -11,7 +11,8 @@ import type { AiItem, AiResult, LibraryRequest, ReportMessage, ToggleMessage } f
 
 const key = (tabId: number) => `report:${tabId}`;
 const DEFAULT_LIBRARY_URL = __LIBRARY_URL__; // set at build time: localhost for development, the live server in releases
-const TIMEOUT_MS = 1500;
+/** Upper limit for one library call. The page itself stops waiting sooner (content/library.ts). */
+const TIMEOUT_MS = 10000;
 
 async function libraryUrl(): Promise<string> {
   const { libraryUrl } = await chrome.storage.local.get("libraryUrl");
@@ -149,9 +150,21 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   }
 });
 
+// Wake the fix library while a page is still loading. The server is "serverless": after a quiet
+// spell its first request is slow (a cold start). A cheap /health call now means the real lookup,
+// a second or so later, finds it awake. At most once a minute.
+let lastWake = 0;
+function wakeLibrary(): void {
+  if (Date.now() - lastWake < 60_000) return;
+  lastWake = Date.now();
+  void callLibrary("/health").catch(() => {});
+}
+chrome.runtime.onStartup.addListener(wakeLibrary);
+
 // When a tab starts loading a new page, forget the old report.
 chrome.tabs.onUpdated.addListener((tabId, info) => {
   if (info.status === "loading") {
+    wakeLibrary();
     chrome.storage.session.remove(key(tabId));
     chrome.action.setBadgeText({ tabId, text: "" });
   }

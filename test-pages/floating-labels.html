@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Exam result form with floating labels (test page)</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f0f0f0; margin: 0; }
+  .card { width: 454px; margin: 24px auto; background: #fff; border: 1px solid #ccc; border-radius: 4px; }
+  .card-head { background: #a8e4ae; padding: 10px; text-align: center; font-weight: bold; }
+  .row { display: flex; gap: 30px; padding: 8px 15px; }
+  .col { flex: 1; }
+  .fl { position: relative; }
+  .fl span { position: absolute; left: 12px; top: 8px; color: #888; font-weight: bold; font-size: 14px; pointer-events: none; }
+  .fl input:focus + span, .fl span.up { display: none; }
+  input, select { width: 100%; box-sizing: border-box; height: 34px; padding: 6px 12px; border: 1px solid #ccc; border-radius: 4px; }
+  .btn { width: 100%; height: 34px; border: 1px solid #999; border-radius: 4px; }
+  /* A second form further down: labels written ABOVE the boxes, close together */
+  .stack label { display: block; font-size: 14px; margin: 10px 0 4px; }
+</style>
+</head>
+<body>
+<!-- Copies the layout of the VTU results form (results.vtu.ac.in), December 2026:
+     the field names are text drawn ON TOP of each box (a "floating label"), not <label>s,
+     and the captcha box sits about 15 px under the USN box. -->
+<div class="card">
+  <div class="card-head">November 2026 On Demand Examination Results</div>
+  <form action="#" method="post">
+    <div class="row">
+      <div class="col"><div class="fl"><span>Enter USN</span><input type="text" name="lns" id="usn" autocomplete="off"></div></div>
+      <div class="col">
+        <select name="slot" id="slot"><option value="">Select slot</option><option>Slot 1</option><option>Slot 2</option><option>Slot 3</option></select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col"><div class="fl"><span>Enter Captcha Code</span><input type="text" name="captchacode" id="captcha" autocomplete="off"></div></div>
+      <div class="col"><img alt="CAPTCHA code" width="150" height="60" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div>
+    </div>
+    <div class="row">
+      <div class="col"><button class="btn" type="submit">Submit</button></div>
+      <div class="col"><button class="btn" type="reset">Cancel</button></div>
+    </div>
+  </form>
+</div>
+
+<div class="card stack">
+  <div class="card-head">Contact details</div>
+  <form action="#" style="padding: 0 15px 15px">
+    <label>Mobile number</label>
+    <input type="text" id="mobile">
+    <span style="display:block;margin:10px 0 4px">Email address</span>
+    <input type="text" id="email">
+    <span style="display:block;margin:10px 0 4px">Pincode</span>
+    <input type="text" id="pin">
+    <input type="text" id="unlabelled" style="margin-top:12px">
+  </form>
+</div>
+</body>
+</html>
