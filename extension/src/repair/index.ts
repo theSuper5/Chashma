@@ -3,7 +3,7 @@
 import type { FixApplier } from "./applier";
 import { repairLabels } from "./labels";
 import { repairFakeButtons } from "./controls";
-import { repairIconNames, repairSkipLinks } from "./names";
+import { repairIconNames, repairNoisyNames, repairSkipLinks } from "./names";
 import { repairBannerLandmark, repairMainByHeadings, repairMainLandmark, repairSearchLandmark } from "./landmarks";
 
 export function runRepairs(doc: Document, applier: FixApplier): void {
@@ -11,6 +11,7 @@ export function runRepairs(doc: Document, applier: FixApplier): void {
   repairFakeButtons(doc, applier);
   repairIconNames(doc, applier);
   repairSkipLinks(doc, applier);
+  repairNoisyNames(doc, applier);
   repairMainLandmark(doc, applier);
   repairSearchLandmark(doc, applier);
   repairBannerLandmark(doc, applier);

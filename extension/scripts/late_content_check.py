@@ -15,7 +15,7 @@ EXT = os.path.join(HERE, "..", "dist")
 PAGES = os.path.join(HERE, "..", "..", "test-pages")
 PORT, SLOW_PORT = 8797, 8796
 CLICK_AFTER_MS = int(os.environ.get("CLICK_AFTER_MS", "4500"))
-EXPECT = {"otr": "Enter OTR (One Time Registration) no.", "password": "Password"}
+EXPECT = {"otr": "Enter OTR (One Time Registration) no., required", "password": "Password, required"}
 NAMES_JS = """() => Object.fromEntries([...document.querySelectorAll('input')].map(el => {
   const by = el.getAttribute('aria-labelledby');
   const name = el.getAttribute('aria-label') || (by ? by.split(/\\s+/).map(id => (document.getElementById(id)?.textContent || '').trim()).join(' ') : '')

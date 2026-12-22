@@ -30,10 +30,20 @@ EXPECT = {
         "male": "Male",
         "female": "Female",
     },
+    "form-patterns.html": {
+        "roll": "Roll Number", "school": "School Number", "admit": "Admit Card ID",
+        "dob": "Date of Birth", "pin": "Security Pin",
+        "regno": "Registration Number", "mobile": "Mobile Number", "pwd": "Password",
+        "state": "State", "g-m": "Male", "g-f": "Female",
+        "fullname": "Full Name, required", "father": "Father's Name, required",
+        "from": "From", "to": "To",
+        "email": "Email address", "q": "Search this site", "remember": "Remember me",
+        "only-placeholder": "Enter your email", "nothing": None,
+    },
     "tabbed-login.html": {
-        "aadhaar": "Aadhaar No.*",
+        "aadhaar": "Aadhaar No., required",
         **{f"otp{i}": f"Enter OTP, digit {i} of 6" for i in range(1, 7)},
-        "captcha": "Enter Captcha Code*",
+        "captcha": "Enter Captcha Code, required",
     },
 }.get(PAGE, {})
 

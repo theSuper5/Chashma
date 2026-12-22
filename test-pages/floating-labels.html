@@ -26,13 +26,13 @@
   <div class="card-head">November 2026 On Demand Examination Results</div>
   <form action="#" method="post">
     <div class="row">
-      <div class="col"><div class="fl"><span>Enter USN</span><input type="text" name="lns" id="usn" autocomplete="off"></div></div>
+      <div class="col"><div class="fl"><span>Enter USN</span><input type="text" name="lns" id="usn" data-expect="Enter USN" autocomplete="off"></div></div>
       <div class="col">
-        <select name="slot" id="slot"><option value="">Select slot</option><option>Slot 1</option><option>Slot 2</option><option>Slot 3</option></select>
+        <select name="slot" id="slot" data-expect="Select slot"><option value="">Select slot</option><option>Slot 1</option><option>Slot 2</option><option>Slot 3</option></select>
       </div>
     </div>
     <div class="row">
-      <div class="col"><div class="fl"><span>Enter Captcha Code</span><input type="text" name="captchacode" id="captcha" autocomplete="off"></div></div>
+      <div class="col"><div class="fl"><span>Enter Captcha Code</span><input type="text" name="captchacode" id="captcha" data-expect="Enter Captcha Code" autocomplete="off"></div></div>
       <div class="col"><img alt="CAPTCHA code" width="150" height="60" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></div>
     </div>
     <div class="row">
@@ -46,12 +46,12 @@
   <div class="card-head">Contact details</div>
   <form action="#" style="padding: 0 15px 15px">
     <label>Mobile number</label>
-    <input type="text" id="mobile">
+    <input type="text" id="mobile" data-expect="Mobile number">
     <span style="display:block;margin:10px 0 4px">Email address</span>
-    <input type="text" id="email">
+    <input type="text" id="email" data-expect="Email address">
     <span style="display:block;margin:10px 0 4px">Pincode</span>
-    <input type="text" id="pin">
-    <input type="text" id="unlabelled" style="margin-top:12px">
+    <input type="text" id="pin" data-expect="Pincode">
+    <input type="text" id="unlabelled" data-expect="" style="margin-top:12px">
   </form>
 </div>
 
@@ -61,11 +61,11 @@
   <div class="card-head">Register</div>
   <div style="padding: 0 15px 15px">
     <p>I agree to the following:</p>
-    <div><input type="checkbox" id="agree-guidelines" style="width:auto;height:auto"> <span>I have read and understood the guidelines for One time Registration.</span></div>
-    <div style="margin-top:8px"><input type="checkbox" id="agree-consent" style="width:auto;height:auto"> <span>I hereby consent to use the Aadhaar/ OTR for de-duplication on NSP/State/UT Scholarship Portals.</span></div>
+    <div><input type="checkbox" id="agree-guidelines" data-expect="I have read and understood the guidelines for One time Registration." style="width:auto;height:auto"> <span>I have read and understood the guidelines for One time Registration.</span></div>
+    <div style="margin-top:8px"><input type="checkbox" id="agree-consent" data-expect="I hereby consent to use the Aadhaar/ OTR for de-duplication on NSP/State/UT Scholarship Portals." style="width:auto;height:auto"> <span>I hereby consent to use the Aadhaar/ OTR for de-duplication on NSP/State/UT Scholarship Portals.</span></div>
     <p>Gender</p>
-    <div><input type="radio" name="g" id="male" style="width:auto;height:auto"> <span>Male</span>
-         <input type="radio" name="g" id="female" style="width:auto;height:auto"> <span>Female</span></div>
+    <div><input type="radio" name="g" id="male" data-expect="Male" style="width:auto;height:auto"> <span>Male</span>
+         <input type="radio" name="g" id="female" data-expect="Female" style="width:auto;height:auto"> <span>Female</span></div>
   </div>
 </div>
 </body>

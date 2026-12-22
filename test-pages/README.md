@@ -7,6 +7,10 @@ Pages we develop and demo on, so we don't depend on live government sites (which
 | `results-form.html` | Fictional exam-results portal with the same mistakes as real ones: unlabelled fields, clickable `div`s, unnamed icon links, an image-only captcha |
 | `floating-labels.html` | Copies the layout of the VTU results form (Dec 2026): field names drawn **on top of** the boxes ("floating labels"), a slot dropdown whose first option is the prompt, plus a second form with labels above closely stacked boxes and one box with no label at all. `scripts/label_check.py` checks every field's name on it |
 | `tabbed-login.html` | Copies the student login of the National Scholarship Portal (Dec 2026): opens on the Aadhaar tab (labels above the boxes, a row of six one-digit OTP boxes); choosing OTR **replaces** the form after the page has loaded. `scripts/late_content_check.py` checks the OTR fields get named even when the library is slow |
+| `form-patterns.html` | Many common government form layouts on one page: example values inside boxes with labels beside them (DigiLocker/CBSE results style: "123456", "DD/MM/YYYY"), a table form with a wide label column and ":" cells, labels above with a red "*", radios in a table, "From [box] To [box]", fields already labelled correctly (must not change), and fields with no label at all |
+| `cbse-style.html` | Patterns from cbse.gov.in: A+/A/A- text-size links plus a second "A", quick links that start with a picture described as "image", and "New_img" badges |
+
+Every element with a `data-expect` attribute must get exactly that name from Chrome with Chashma on (`""` = silent). `npm run check` builds the extension and runs every check on every page.
 | `gov-portal.html` | Fictional department home page with patterns from parivahan.gov.in: A-/A/A+ controls, icon search button, header block, hidden skip link, no main area, service cards with duplicate arrow links, and elements only AI can name (print icon, menu icon, badge image, icon button next to a filled-in field) |
 
 ## Adding a real portal

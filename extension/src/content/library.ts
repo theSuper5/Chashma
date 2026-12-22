@@ -10,7 +10,7 @@
 import type { FixApplier } from "../repair/applier";
 import { findByLocator } from "../shared/locator";
 import { safeAttrs } from "../shared/safeAttrs";
-import { hasAccessibleName } from "../shared/a11y";
+import { hasAccessibleName, hasRealLabel } from "../shared/a11y";
 import type { FixRecord, LibraryFix, LibraryRequest } from "../shared/types";
 
 /** How long the page waits for saved fixes. Saving and reporting happen afterwards and may take longer. */
@@ -43,6 +43,7 @@ export function fetchLibrary(pattern: string, fingerprint: string): Promise<Look
 function siteFixedItself(fix: LibraryFix, el: Element): boolean {
   switch (fix.type) {
     case "label":
+      return hasRealLabel(el); // a placeholder is an example, not a label
     case "link-name":
       return hasAccessibleName(el);
     case "fake-button":

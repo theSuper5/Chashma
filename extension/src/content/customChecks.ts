@@ -9,6 +9,7 @@
 // large and bold but is not marked up as <h1>–<h6> or role="heading".
 // See docs/stage-1.md for hints.
 import type { Issue } from "../shared/types";
+import { hasRealLabel } from "../shared/a11y";
 import { getSelector, getSnippet } from "../shared/selector";
 
 /** Elements that keyboard users can already reach and screen readers already announce. */
@@ -80,6 +81,25 @@ export function findFakeButtons(doc: Document = document): Issue[] {
     selector: getSelector(el),
     snippet: getSnippet(el),
   }));
+}
+
+/**
+ * Fields whose only name is their placeholder: the example text inside the box. axe-core accepts
+ * these, but NVDA then reads "123456" or "DD/MM/YYYY" instead of "Roll Number", and the example
+ * disappears as soon as the user starts typing.
+ */
+const TEXT_FIELDS = "input:not([type]), input[type=text], input[type=email], input[type=tel], input[type=number], input[type=password], input[type=search], input[type=url], input[type=date], textarea";
+export function findPlaceholderOnly(doc: Document = document): Issue[] {
+  return Array.from(doc.querySelectorAll(TEXT_FIELDS))
+    .filter((el) => (el.getAttribute("placeholder") ?? "").trim() !== "" && isVisible(el) && !hasRealLabel(el))
+    .map((el) => ({
+      source: "chashma" as const,
+      ruleId: "placeholder-only",
+      impact: "serious" as const,
+      help: "Field has no label: the screen reader reads its example text (placeholder) instead of what it is for",
+      selector: getSelector(el),
+      snippet: getSnippet(el),
+    }));
 }
 
 function hasInteractiveAncestor(el: Element): boolean {

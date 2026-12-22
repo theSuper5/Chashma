@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Board website header and quick links (test page)</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; }
+  .top { display: flex; gap: 14px; padding: 8px 20px; background: #eee; align-items: center; }
+  .top ul { display: flex; gap: 10px; list-style: none; margin: 0; padding: 0; }
+  .top a { color: #222; text-decoration: none; font-weight: bold; }
+  .box { border: 1px solid #222; padding: 0 4px; }
+  .quick { display: grid; grid-template-columns: repeat(2, 300px); gap: 10px; padding: 20px; }
+  .quick a { display: flex; gap: 8px; align-items: center; padding: 8px; background: #e6f4f7; color: #036; text-decoration: none; }
+  .news { padding: 0 20px; } .news li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<!-- Copies patterns from www.cbse.gov.in (December 2026). data-expect = the name Chrome must give the
+     element with Chashma on; data-expect="" = silent (an image skipped by screen readers). -->
+<div class="top">
+  <ul class="text-size">
+    <li><a href="javascript:void(0);" id="size-up" data-expect="Increase text size">A<sup>+</sup></a></li>
+    <li><a href="javascript:void(0);" id="size-normal" data-expect="Normal text size">A<sup></sup></a></li>
+    <li><a href="javascript:void(0);" id="size-down" data-expect="Decrease text size">A<sup>-</sup></a></li>
+    <li><a href="javascript:void(0);" id="contrast" class="box" data-expect="A">A</a></li>
+  </ul>
+  <a href="#" id="screen-reader" data-expect="Screen Reader Access">Screen Reader Access</a>
+</div>
+
+<div class="quick">
+  <a href="javascript:void(0);" id="q1" data-expect="RAJBHASHA HINDI"><img id="q1-img" alt="image" data-expect="" width="24" height="24" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">RAJBHASHA HINDI</a>
+  <a href="javascript:void(0);" id="q2" data-expect="POST RESULT ACTIVITIES"><img alt="image" width="24" height="24" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">POST RESULT ACTIVITIES</a>
+  <a href="javascript:void(0);" id="q3" data-expect="Professional Exams"><img alt="img" width="24" height="24" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">Professional Exams</a>
+  <a href="results.html" id="q4" data-expect="Results"><img alt="result_icon.png" width="24" height="24" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">Results</a>
+</div>
+
+<ul class="news">
+  <li><a href="notice1.pdf" id="n1">Date Sheet for Class X and Class XII Board Examinations, 2027 (4.48 MB)</a>
+      <img id="new1" alt="New_img" data-expect="New" width="30" height="12" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></li>
+  <li><a href="notice2.pdf" id="n2">Guidelines for Practical Examinations (6.70 MB)</a>
+      <img id="photo" alt="Students in an exam hall" data-expect="Students in an exam hall" width="30" height="12" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></li>
+</ul>
+</body>
+</html>

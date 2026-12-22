@@ -86,3 +86,17 @@ describe("isGenericLinkText", () => {
     expect(isGenericLinkText("mParivahan")).toBe(false);
   });
 });
+
+import { isExampleText } from "../src/repair/labels";
+describe("isExampleText", () => {
+  it("treats sample values as examples, not names", () => {
+    for (const t of ["123456", "12345", "XXXXXXXX", "DD/MM/YYYY", "e.g. 1234", "eg: 1AB21CS001", "9876543210", "Ex. 5"]) {
+      expect(isExampleText(t), t).toBe(true);
+    }
+  });
+  it("treats instructions as usable names", () => {
+    for (const t of ["Search", "Enter your email", "As per Aadhaar", "ಹುಡುಕಿ", "खोजें"]) {
+      expect(isExampleText(t), t).toBe(false);
+    }
+  });
+});

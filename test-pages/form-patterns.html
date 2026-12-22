@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Common government form patterns (test page)</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; color: #222; }
+  section { border: 1px solid #ccc; margin: 0 0 24px; padding: 12px 16px; width: 720px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  .row { display: flex; align-items: center; margin: 10px 0; }
+  .row .lbl { width: 220px; font-weight: bold; }
+  .row input, .row select { width: 300px; height: 30px; padding: 4px 8px; }
+  table.form { border-collapse: collapse; width: 100%; } table.form td { padding: 6px; border: 1px solid #ddd; }
+  td.wide { width: 380px; } td.colon { width: 10px; }
+  .stack span.l { display: block; margin: 12px 0 4px; font-weight: bold; }
+  .stack input { width: 300px; height: 30px; }
+  .pair { display: flex; gap: 12px; align-items: center; }
+  .pair input { width: 140px; height: 28px; }
+</style>
+</head>
+<body>
+<h1>Form patterns found on Indian government portals</h1>
+
+<section>
+  <h2>1. Results form: labels on the left, example values inside the boxes (DigiLocker / CBSE results style)</h2>
+  <form action="#">
+    <div class="row"><div class="lbl">Roll Number</div><input type="text" id="roll" data-expect="Roll Number" placeholder="123456"></div>
+    <div class="row"><div class="lbl">School Number</div><input type="text" id="school" data-expect="School Number" placeholder="12345"></div>
+    <div class="row"><div class="lbl">Admit Card ID</div><input type="text" id="admit" data-expect="Admit Card ID" placeholder="XXXXXXXX"></div>
+    <div class="row"><div class="lbl">Date of Birth</div><input type="text" id="dob" data-expect="Date of Birth" placeholder="DD/MM/YYYY"></div>
+    <div class="row"><div class="lbl">Security Pin</div><input type="text" id="pin" data-expect="Security Pin" placeholder="e.g. 1234"></div>
+    <button type="submit">Submit</button>
+  </form>
+</section>
+
+<section>
+  <h2>2. Table layout: wide label column, a ":" cell, then the box</h2>
+  <table class="form">
+    <tr><td class="wide">Registration Number</td><td class="colon">:</td><td><input type="text" id="regno" data-expect="Registration Number"></td></tr>
+    <tr><td class="wide">Mobile Number</td><td class="colon">:</td><td><input type="tel" id="mobile" data-expect="Mobile Number" placeholder="9876543210"></td></tr>
+    <tr><td class="wide">Password</td><td class="colon">:</td><td><input type="password" id="pwd" data-expect="Password"></td></tr>
+    <tr><td class="wide">State</td><td class="colon">:</td><td><select id="state" data-expect="State"><option value="">--Select--</option><option>Karnataka</option></select></td></tr>
+    <tr><td class="wide">Gender</td><td class="colon">:</td><td><input type="radio" name="g" id="g-m" data-expect="Male"> Male <input type="radio" name="g" id="g-f" data-expect="Female"> Female</td></tr>
+  </table>
+</section>
+
+<section class="stack">
+  <h2>3. Labels above the boxes, with a red star for required</h2>
+  <span class="l">Full Name<span style="color:red">*</span></span><input type="text" id="fullname" data-expect="Full Name, required" placeholder="As per Aadhaar">
+  <span class="l">Father's Name<span style="color:red">*</span></span><input type="text" id="father" data-expect="Father's Name, required">
+</section>
+
+<section>
+  <h2>4. Two boxes on one line</h2>
+  <div class="pair">From <input type="text" id="from" data-expect="From" placeholder="DD/MM/YYYY"> To <input type="text" id="to" data-expect="To" placeholder="DD/MM/YYYY"></div>
+</section>
+
+<section>
+  <h2>5. Already labelled correctly: must not change</h2>
+  <label for="email">Email address</label> <input type="email" id="email" data-expect="Email address">
+  <input type="search" id="q" data-expect="Search this site" aria-label="Search this site" placeholder="Type here">
+  <label>Remember me <input type="checkbox" id="remember" data-expect="Remember me"></label>
+</section>
+
+<section>
+  <h2>6. No label anywhere: only a placeholder, or nothing</h2>
+  <input type="text" id="only-placeholder" data-expect="Enter your email" placeholder="Enter your email"> &nbsp; <input type="text" id="nothing" data-expect="">
+</section>
+</body>
+</html>

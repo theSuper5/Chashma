@@ -15,7 +15,7 @@
 import { waitForSettle } from "./settle";
 import { cleanUrl, fingerprint } from "./identify";
 import { runAxe } from "./detect";
-import { findFakeButtons } from "./customChecks";
+import { findFakeButtons, findPlaceholderOnly } from "./customChecks";
 import { applyLibraryFixes, fetchLibrary, reportToLibrary, submitNewFixes } from "./library";
 import { FixApplier, runRepairs, announce, LIVE_REGION_SELECTOR } from "../repair";
 import { AiLabeller, aiEnabledByUser } from "../ai/labeller";
@@ -36,7 +36,7 @@ let busy = false;
 
 async function scan(): Promise<Issue[]> {
   const axeIssues = await runAxe(document, [LIVE_REGION_SELECTOR]);
-  return [...axeIssues, ...findFakeButtons(document)];
+  return [...axeIssues, ...findFakeButtons(document), ...findPlaceholderOnly(document)];
 }
 
 function summary(fixes: number, reused: number): string {
