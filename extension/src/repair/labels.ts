@@ -12,6 +12,12 @@
 //   left     on the same line, up to 220 px to the left
 //   above    up to 48 px above, overlapping the box horizontally, with no other field
 //            in between
+//   right    checkboxes and radio buttons only: up to 40 px to the right, on the same
+//            line ("[ ] I have read and understood the guidelines", as on the National
+//            Scholarship Portal). Their text may be long, up to 200 characters, and may
+//            wrap: its FIRST line is what sits beside the box.
+//            Text ABOVE a checkbox or radio is never used: there it is the question for
+//            the whole group ("I agree to the following:", "Gender"), not the box's name.
 //
 // Safety: a wrong label is worse than none, because a blind user would type the wrong
 // thing into the box. So each piece of text may label at most ONE field, and every
@@ -28,10 +34,14 @@ const CONTROLS = "input, select, textarea, button";
 /** Max distances in CSS pixels. Wider than this and the text probably belongs to something else. */
 const MAX_LEFT_GAP = 220;
 const MAX_ABOVE_GAP = 48;
+const MAX_RIGHT_GAP = 40;
+/** Label text length: short for boxes, longer for the sentence beside a checkbox. */
+const MAX_LABEL = 60;
+const MAX_TICK_LABEL = 200;
 /** Text counts as drawn on the box when at least this share of it lies inside the box. */
 const OVERLAY_SHARE = 0.5;
 
-type Method = "layout-overlay" | "layout-left" | "layout-above";
+type Method = "layout-overlay" | "layout-left" | "layout-above" | "layout-right";
 
 interface Match {
   field: Element;
@@ -51,7 +61,7 @@ function candidateTexts(scope: Element): Element[] {
       .map((n) => n.textContent ?? "")
       .join(" ");
     const text = cleanLabelText(ownText);
-    if (text && text.length <= 60 && isVisible(el)) out.push(el);
+    if (text && text.length <= MAX_TICK_LABEL && isVisible(el)) out.push(el);
   });
   return out;
 }
@@ -77,13 +87,20 @@ function fieldInBetween(text: DOMRect, box: DOMRect, field: Element, all: Map<El
   return false;
 }
 
+/** Checkboxes and radio buttons: their label is usually the text to their right. */
+function isTick(field: Element): boolean {
+  return field instanceof HTMLInputElement && (field.type === "checkbox" || field.type === "radio");
+}
+
 function matchesFor(field: Element, box: DOMRect, all: Map<Element, DOMRect>, texts: Element[]): Match[] {
   const out: Match[] = [];
   const midY = box.top + box.height / 2;
+  const tick = isTick(field);
   for (const el of texts) {
     const r = el.getBoundingClientRect();
     const area = r.width * r.height;
     if (area <= 0) continue;
+    if (!tick && cleanLabelText(el.textContent ?? "").length > MAX_LABEL) continue;
 
     // Drawn on top of the box: a floating label or fake placeholder.
     const ix = Math.max(0, Math.min(r.right, box.right) - Math.max(r.left, box.left));
@@ -92,14 +109,23 @@ function matchesFor(field: Element, box: DOMRect, all: Map<Element, DOMRect>, te
       out.push({ field, el, method: "layout-overlay", score: -1 });
       continue;
     }
+    // Checkbox or radio: text just to the right, on the same line. Preferred over the left.
+    // Wrapped text spans several lines, so look at its first line only.
+    const first = el.getClientRects()[0] ?? r;
+    if (tick && first.left >= box.right - 4 && first.top <= midY && first.bottom >= midY) {
+      const gap = first.left - box.right;
+      if (gap <= MAX_RIGHT_GAP) out.push({ field, el, method: "layout-right", score: gap });
+      continue;
+    }
     // Left of the field, on the same line.
     if (r.right <= box.left + 4 && r.top <= midY && r.bottom >= midY) {
       const gap = box.left - r.right;
-      if (gap <= MAX_LEFT_GAP) out.push({ field, el, method: "layout-left", score: gap });
+      if (gap <= MAX_LEFT_GAP) out.push({ field, el, method: "layout-left", score: tick ? gap + 2 : gap });
       continue;
     }
-    // Just above the field, overlapping it horizontally, nothing in between.
-    if (r.bottom <= box.top + 4 && r.left < box.right && r.right > box.left) {
+    // Just above the field, overlapping it horizontally, nothing in between. Not for checkboxes
+    // and radios: text above them is the group's question.
+    if (!tick && r.bottom <= box.top + 4 && r.left < box.right && r.right > box.left) {
       const gap = box.top - r.bottom;
       if (gap <= MAX_ABOVE_GAP && !fieldInBetween(r, box, field, all)) {
         out.push({ field, el, method: "layout-above", score: gap });

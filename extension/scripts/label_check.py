@@ -25,6 +25,10 @@ EXPECT = {
         "email": "Email address",
         "pin": "Pincode",
         "unlabelled": None,
+        "agree-guidelines": "I have read and understood the guidelines for One time Registration.",
+        "agree-consent": "I hereby consent to use the Aadhaar/ OTR for de-duplication on NSP/State/UT Scholarship Portals.",
+        "male": "Male",
+        "female": "Female",
     },
 }.get(PAGE, {})
 
@@ -67,12 +71,12 @@ async def main():
         await ctx.close()
 
     bad = 0
-    print(f"{'field':<12} {'without Chashma':<22} {'with Chashma':<22} check")
+    print(f"{'field':<16} {'without Chashma':<22} {'with Chashma':<42} check")
     for key, name in after.items():
         want = EXPECT.get(key, "(not checked)")
         ok = "" if want == "(not checked)" else ("ok" if name == want else f"WRONG, expected {want!r}")
         bad += ok.startswith("WRONG")
-        print(f"{key:<12} {str(before.get(key)):<22} {str(name):<22} {ok}")
+        print(f"{key:<16} {str(before.get(key))[:20]:<22} {str(name)[:40]:<42} {ok}")
     sys.exit(1 if bad else 0)
 
 

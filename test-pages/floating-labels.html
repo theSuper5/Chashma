@@ -54,5 +54,19 @@
     <input type="text" id="unlabelled" style="margin-top:12px">
   </form>
 </div>
+
+<!-- Copies the agreement step of the National Scholarship Portal registration (Dec 2026):
+     each checkbox's text sits to its RIGHT and is a long sentence, not a <label>. -->
+<div class="card stack">
+  <div class="card-head">Register</div>
+  <div style="padding: 0 15px 15px">
+    <p>I agree to the following:</p>
+    <div><input type="checkbox" id="agree-guidelines" style="width:auto;height:auto"> <span>I have read and understood the guidelines for One time Registration.</span></div>
+    <div style="margin-top:8px"><input type="checkbox" id="agree-consent" style="width:auto;height:auto"> <span>I hereby consent to use the Aadhaar/ OTR for de-duplication on NSP/State/UT Scholarship Portals.</span></div>
+    <p>Gender</p>
+    <div><input type="radio" name="g" id="male" style="width:auto;height:auto"> <span>Male</span>
+         <input type="radio" name="g" id="female" style="width:auto;height:auto"> <span>Female</span></div>
+  </div>
+</div>
 </body>
 </html>

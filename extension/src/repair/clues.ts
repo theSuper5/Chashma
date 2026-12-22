@@ -21,7 +21,7 @@ const ICON_WORDS: Array<[RegExp, string]> = [
   [/search/, "Search"],
   [/close|times|cancel/, "Close"],
   [/home/, "Home"],
-  [/menu|hamburger|bars/, "Menu"],
+  [/menu|hamburger|bars|navbar-toggle/, "Menu"],
   [/edit|pencil/, "Edit"],
   [/trash|delete|remove/, "Delete"],
   [/logout|sign-?out|log-?out/, "Log out"],
